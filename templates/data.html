@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Datos Trading - InvestTrade{% endblock %}
+{% block content %}
+    <h1>Actualizar y Visualizar Datos de Trading</h1>
+    <form method="POST" enctype="multipart/form-data">
+        <label for="file">Subir archivo XLSX de XTB:</label>
+        <input type="file" name="file" accept=".xlsx" required>
+        <button type="submit">Actualizar</button>
+    </form>
+
+    <h2>Posiciones Cerradas (últimas 10)</h2>
+    {% if closed_positions %}
+        <table>
+            <thead>
+                <tr>{% for col in closed_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in closed_positions %}
+                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay datos.</p>
+    {% endif %}
+
+    <h2>Posiciones Abiertas (últimas 10)</h2>
+    {% if open_positions %}
+        <table>
+            <thead>
+                <tr>{% for col in open_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in open_positions %}
+                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay datos.</p>
+    {% endif %}
+
+    <h2>Órdenes Pendientes (últimas 10)</h2>
+    {% if pending_orders %}
+        <table>
+            <thead>
+                <tr>{% for col in pending_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in pending_orders %}
+                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay datos.</p>
+    {% endif %}
+
+    <h2>Operaciones de Efectivo (últimas 10)</h2>
+    {% if cash_operations %}
+        <table>
+            <thead>
+                <tr>{% for col in cash_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in cash_operations %}
+                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay datos.</p>
+    {% endif %}
+{% endblock %}
