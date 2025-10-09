@@ -6,6 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 import os
 from blueprints.home import home_bp
+from blueprints.data import data_bp
 
 # Cargar variables de entorno
 load_dotenv()
@@ -18,6 +19,7 @@ app.config['SECRET_KEY'] = secret_key
 
 # Registrar Blueprints
 app.register_blueprint(home_bp)
+app.register_blueprint(data_bp)
 
 # Configurar el pool de conexiones a PostgreSQL
 try:
