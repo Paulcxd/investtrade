@@ -1,0 +1,54 @@
+# Entornos virtuales
+venv/
+env/
+*.venv
+*.env
+
+# Archivos de Python
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Archivos de configuración local
+*.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Archivos de caché y temporales
+*.cache
+.cache/
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# Directorios de Flask
+instance/
+.flaskenv
+
+# Archivos de IDE y editores
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de pruebas o cobertura
+.coverage
+coverage.xml
+*.cover
+*.pytest_cache/
+
+# Archivos específicos del proyecto (ajusta según necesidad)
+*.sqlite3
+*.db
