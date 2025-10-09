@@ -5,6 +5,7 @@ from psycopg2 import pool
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 import os
+from blueprints.home import home_bp
 
 # Cargar variables de entorno
 load_dotenv()
