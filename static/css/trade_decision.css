@@ -100,6 +100,7 @@
 /* Tablas */
 .decision-table, .history-table {
     width: 100%;
+    min-width: 1200px; /* Ancho mínimo para que no se rompa */
     border-collapse: collapse;
     margin: 20px 0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -303,6 +304,13 @@
 .subtitle {
     color: var(--text-light);
     font-size: 16px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius);
+    margin: 20px 0;
 }
 
 .card {
