@@ -7,6 +7,8 @@ from config import db_pool
 trade_decision_bp = Blueprint('trade_decision', __name__, template_folder='../templates')
 
 def calculate_targets(buy_price, buy_date):
+    # Convertimos buy_price a float para evitar problemas con decimal.Decimal
+    buy_price = float(buy_price)
     days_held = (datetime.now().date() - buy_date).days
     if days_held == 0:
         days_held = 1  # Evitar división por cero
@@ -81,7 +83,7 @@ def trade_decision():
 
     # GET: Mostrar datos
     try:
-        cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, current_profit, updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
+        cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, current_profit, TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI:SS') AS updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
         decisions = cur.fetchall()
         columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Ganancia Objetivo Bajo 10%', 'Porcentaje Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Ganancia Objetivo Alto 15%', 'Porcentaje Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
     except Exception as e:
@@ -100,6 +102,3 @@ def trade_decision():
         decisions_with_calcs.append((id_, symbol, buy_price, buy_date, current_price, sell_price_low, gain_low, pct_low, sell_price_high, gain_high, pct_high, current_profit, updated_at))
 
     return render_template('trade_decision.html', decisions=decisions_with_calcs, columns=columns)
-
-
-
