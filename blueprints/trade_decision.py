@@ -10,8 +10,8 @@ def calculate_targets(buy_price, buy_date):
     days_held = (datetime.now().date() - buy_date).days
     if days_held == 0:
         days_held = 1  # Evitar división por cero
-    target_low = buy_price * (pow(1 + 0.10, days_held / 252) - 1)
-    target_high = buy_price * (pow(1 + 0.15, days_held / 252) - 1)
+    target_low = buy_price + (buy_price * (pow(1 + 0.10, days_held / 252) - 1))
+    target_high = buy_price + (buy_price * (pow(1 + 0.15, days_held / 252) - 1))
     return target_low, target_high
 
 @trade_decision_bp.route('/trade_decision', methods=['GET', 'POST'])
@@ -74,7 +74,7 @@ def trade_decision():
 
     # GET: Mostrar datos
     try:
-        cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, target_sell_low, target_sell_high, current_profit, updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
+        cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, target_sell_low, target_sell_high, current_profit, TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI:SS') AS updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
         decisions = cur.fetchall()
         columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
     except Exception as e:
