@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 import pandas as pd
 from datetime import datetime, timedelta
 from io import BytesIO
-from ..investtrade import db_pool  # Importa db_pool desde el archivo principal
+from investtrade import db_pool  # Cambio: import absoluto
 
 data_bp = Blueprint('data', __name__, template_folder='../templates')
 
