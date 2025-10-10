@@ -1,4 +1,4 @@
-/* trade_decision.css - Versión Mejorada */
+/* trade_decision.css - Versión Corregida */
 :root {
     --primary-color: #2563eb;
     --primary-dark: #1d4ed8;
@@ -268,17 +268,29 @@
         min-width: 100px;
     }
     
-    /* Ocultar columnas menos importantes en móviles */
-    .decision-table thead th:nth-child(7), /* Porcentaje Objetivo Bajo */
-    .decision-table tbody td:nth-child(7),
-    .decision-table thead th:nth-child(8), /* Porcentaje Objetivo Alto */
-    .decision-table tbody td:nth-child(8) {
+    /* CORRECCIÓN: Solo ocultar columnas específicas en móviles para Decisiones */
+    .decision-table thead th:nth-child(5), /* Precio Actual */
+    .decision-table tbody td:nth-child(5),
+    .decision-table thead th:nth-child(6), /* Ganancia Objetivo Bajo */
+    .decision-table tbody td:nth-child(6),
+    .decision-table thead th:nth-child(8), /* Precio Venta Objetivo Alto */
+    .decision-table tbody td:nth-child(8),
+    .decision-table thead th:nth-child(9), /* Ganancia Objetivo Alto */
+    .decision-table tbody td:nth-child(9) {
+        display: none;
+    }
+    
+    /* CORRECCIÓN: Solo ocultar columnas específicas en móviles para Historial */
+    .history-table thead th:nth-child(1), /* ID */
+    .history-table tbody td:nth-child(1),
+    .history-table thead th:nth-child(6), /* Precio Venta */
+    .history-table tbody td:nth-child(6) {
         display: none;
     }
     
     /* Ajustar header para mostrar solo lo esencial */
     .decision-table thead th:nth-child(4)::after {
-        content: " ($/%/P)";
+        content: " ($)";
         font-size: 10px;
         opacity: 0.7;
     }
@@ -318,11 +330,22 @@
         min-width: 80px;
     }
     
-    /* Ocultar más columnas en pantallas muy pequeñas */
-    .decision-table thead th:nth-child(3), /* Fecha Compra */
-    .decision-table tbody td:nth-child(3),
-    .history-table thead th:nth-child(3), /* Fecha Compra Historial */
-    .history-table tbody td:nth-child(3) {
+    /* En pantallas muy pequeñas, mantener las mismas columnas visibles */
+    .decision-table thead th:nth-child(5), /* Precio Actual */
+    .decision-table tbody td:nth-child(5),
+    .decision-table thead th:nth-child(6), /* Ganancia Objetivo Bajo */
+    .decision-table tbody td:nth-child(6),
+    .decision-table thead th:nth-child(8), /* Precio Venta Objetivo Alto */
+    .decision-table tbody td:nth-child(8),
+    .decision-table thead th:nth-child(9), /* Ganancia Objetivo Alto */
+    .decision-table tbody td:nth-child(9) {
+        display: none;
+    }
+    
+    .history-table thead th:nth-child(1), /* ID */
+    .history-table tbody td:nth-child(1),
+    .history-table thead th:nth-child(6), /* Precio Venta */
+    .history-table tbody td:nth-child(6) {
         display: none;
     }
     
