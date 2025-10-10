@@ -6,7 +6,6 @@ from io import BytesIO
 from config import db_pool
 import logging
 
-# Configurar logging
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
@@ -15,6 +14,8 @@ data_bp = Blueprint('data', __name__, template_folder='../templates', static_fol
 def excel_to_datetime(serial):
     if pd.isna(serial) or serial is None:
         return None
+    if isinstance(serial, (datetime, pd.Timestamp)):
+        return serial
     try:
         days = int(serial)
         fraction = serial - days
@@ -24,11 +25,10 @@ def excel_to_datetime(serial):
         return None
 
 def find_header_row(df, expected_columns):
-    """Busca la fila que contiene los encabezados esperados."""
-    for i in range(20):  # Aumentar a 20 filas para cubrir fila 13
+    for i in range(20):
         try:
             row = df.iloc[i].astype(str).str.strip()
-            if any(col.lower() in row.values for col in expected_columns):  # Coincidencia insensible a mayúsculas
+            if any(col.lower() in row.values for col in expected_columns):
                 logger.debug(f"Encabezado encontrado en fila {i}: {row.tolist()}")
                 return i
         except (IndexError, AttributeError) as e:
@@ -70,7 +70,7 @@ def data():
                         df_closed = pd.read_excel(xls, sheet_name=closed_sheet, skiprows=header_row, header=0)
                     else:
                         flash('No se detectó automáticamente el encabezado, usando fila 13 como respaldo', 'warning')
-                        df_closed = pd.read_excel(xls, sheet_name=closed_sheet, skiprows=12, header=0)  # Fila 13 (0-based index)
+                        df_closed = pd.read_excel(xls, sheet_name=closed_sheet, skiprows=12, header=0)
                     df_closed.columns = [str(col).strip() for col in df_closed.columns]
                     logger.debug(f"Encabezados de CLOSED POSITION HISTORY: {df_closed.columns.tolist()}")
                     if 'Position' in df_closed.columns:
@@ -83,6 +83,9 @@ def data():
                         df_closed = df_closed[df_closed['Close time'] > max_close_time]
 
                         for _, row in df_closed.iterrows():
+                            if row['Open time'] is None or row['Close time'] is None:
+                                logger.warning(f"Ignorando fila con open_time o close_time None en posiciones cerradas: {row}")
+                                continue
                             cur.execute("""
                                 INSERT INTO closed_positions (user_id, position_id, symbol, type, volume, open_time, open_price, close_time, close_price,
                                                               open_origin, close_origin, purchase_value, sale_value, sl, tp, margin, commission, swap, rollover, gross_pl, comment)
@@ -94,7 +97,7 @@ def data():
                     else:
                         flash('No se encontró columna "Position" en posiciones cerradas', 'error')
 
-                # Procesar OPEN POSITION (dinámica con fecha)
+                # Procesar OPEN POSITION
                 open_sheet = next((s for s in sheet_names if 'OPEN POSITION' in s), None)
                 if open_sheet:
                     df_open = pd.read_excel(xls, sheet_name=open_sheet, header=None)
@@ -104,7 +107,7 @@ def data():
                         df_open = pd.read_excel(xls, sheet_name=open_sheet, skiprows=header_row, header=0)
                     else:
                         flash('No se detectó automáticamente el encabezado, usando fila 11 como respaldo', 'warning')
-                        df_open = pd.read_excel(xls, sheet_name=open_sheet, skiprows=10, header=0)  # Fila 11 (0-based index)
+                        df_open = pd.read_excel(xls, sheet_name=open_sheet, skiprows=10, header=0)
                     df_open.columns = [str(col).strip() for col in df_open.columns]
                     logger.debug(f"Encabezados de OPEN POSITION: {df_open.columns.tolist()}")
                     if 'Position' in df_open.columns:
@@ -112,6 +115,9 @@ def data():
                         df_open['Open time'] = df_open['Open time'].apply(excel_to_datetime)
 
                         for _, row in df_open.iterrows():
+                            if row['Open time'] is None:
+                                logger.warning(f"Ignorando fila con open_time None en posiciones abiertas: {row}")
+                                continue
                             cur.execute("""
                                 INSERT INTO open_positions (user_id, position_id, symbol, type, volume, open_time, open_price, market_price, purchase_value,
                                                             sl, tp, margin, commission, swap, rollover, gross_pl, comment)
@@ -137,7 +143,7 @@ def data():
                         df_pending = pd.read_excel(xls, sheet_name=pending_sheet, skiprows=header_row, header=0)
                     else:
                         flash('No se detectó automáticamente el encabezado, usando fila 11 como respaldo', 'warning')
-                        df_pending = pd.read_excel(xls, sheet_name=pending_sheet, skiprows=10, header=0)  # Fila 11 (0-based index)
+                        df_pending = pd.read_excel(xls, sheet_name=pending_sheet, skiprows=10, header=0)
                     df_pending.columns = [str(col).strip() for col in df_pending.columns]
                     logger.debug(f"Encabezados de PENDING ORDERS HISTORY: {df_pending.columns.tolist()}")
                     if 'ID' in df_pending.columns:
@@ -145,6 +151,9 @@ def data():
                         df_pending['Open time'] = df_pending['Open time'].apply(excel_to_datetime)
 
                         for _, row in df_pending.iterrows():
+                            if row['Open time'] is None:
+                                logger.warning(f"Ignorando fila con open_time None en órdenes pendientes: {row}")
+                                continue
                             cur.execute("""
                                 INSERT INTO pending_orders (user_id, order_id, symbol, purchase_value, nominal_value, price, margin, type, order_side, sl, tp, open_time)
                                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
@@ -167,7 +176,7 @@ def data():
                         df_cash = pd.read_excel(xls, sheet_name=cash_sheet, skiprows=header_row, header=0)
                     else:
                         flash('No se detectó automáticamente el encabezado, usando fila 11 como respaldo', 'warning')
-                        df_cash = pd.read_excel(xls, sheet_name=cash_sheet, skiprows=10, header=0)  # Fila 11 (0-based index)
+                        df_cash = pd.read_excel(xls, sheet_name=cash_sheet, skiprows=10, header=0)
                     df_cash.columns = [str(col).strip() for col in df_cash.columns]
                     logger.debug(f"Encabezados de CASH OPERATION HISTORY: {df_cash.columns.tolist()}")
                     if 'ID' in df_cash.columns:
@@ -179,6 +188,9 @@ def data():
                         df_cash = df_cash[df_cash['Time'] > max_time]
 
                         for _, row in df_cash.iterrows():
+                            if row['Time'] is None:
+                                logger.warning(f"Ignorando fila con time None en operaciones de efectivo: {row}")
+                                continue
                             cur.execute("""
                                 INSERT INTO cash_operations (user_id, operation_id, type, time, comment, symbol, amount)
                                 VALUES (%s, %s, %s, %s, %s, %s, %s)
