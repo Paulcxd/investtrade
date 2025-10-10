@@ -1,30 +1,46 @@
 {% extends 'base.html' %}
 {% block title %}Decisiones de Trading - InvestTrade{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('trade_decision.static', filename='css/trade_decision.css') }}">
+{% endblock %}
 {% block content %}
     <h1>Decisiones de Compra y Venta</h1>
-    <form method="POST">
+    <form method="POST" class="decision-form">
         <label for="symbol">Símbolo:</label>
         <input type="text" name="symbol" required>
-        <label for="buy_price">Precio de compra:</label>
+        <label for="buy_price">Precio de Compra:</label>
         <input type="number" name="buy_price" step="0.01" required>
-        <label for="buy_date">Fecha de compra (YYYY-MM-DD):</label>
+        <label for="buy_date">Fecha de Compra (YYYY-MM-DD):</label>
         <input type="date" name="buy_date" required>
-        <label for="current_price">Precio actual:</label>
+        <label for="current_price">Precio Actual:</label>
         <input type="number" name="current_price" step="0.01" required>
-        <label for="current_profit">Beneficio actual (%):</label>
-        <input type="number" name="current_profit" step="0.01" required>
-        <button type="submit">Calcular sugerencia</button>
+        <button type="submit">Ingresar</button>
     </form>
 
     <h2>Tus Decisiones (últimas 10)</h2>
     {% if decisions %}
-        <table>
+        <table id="decision-table" class="decision-table">
             <thead>
                 <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
             </thead>
             <tbody>
                 {% for row in decisions %}
-                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                    <tr>
+                        <td>{{ row[1] }}</td> <!-- Símbolo -->
+                        <td>{{ row[2] }}</td> <!-- Precio Compra -->
+                        <td>{{ row[3] }}</td> <!-- Fecha Compra -->
+                        <td>
+                            <form method="POST" style="display:inline;">
+                                <input type="hidden" name="decision_id" value="{{ row[0] }}">
+                                <input type="number" name="current_price" value="{{ row[4] }}" step="0.01" onchange="this.form.submit()" style="width:100px;">
+                                <input type="hidden" name="update_price" value="1">
+                            </form>
+                        </td> <!-- Precio Actual (editable) -->
+                        <td>{{ row[5] }}</td> <!-- Precio Venta Objetivo Bajo -->
+                        <td>{{ row[6] }}</td> <!-- Precio Venta Objetivo Alto -->
+                        <td>{{ row[7] }}</td> <!-- Beneficio Actual (%) -->
+                        <td>{{ row[8] }}</td> <!-- Última Actualización -->
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
