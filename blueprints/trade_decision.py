@@ -76,11 +76,11 @@ def trade_decision():
     try:
         cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, target_sell_low, target_sell_high, current_profit, updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
         decisions = cur.fetchall()
-        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo', 'Precio Venta Objetivo Alto', 'Beneficio Actual (%)', 'Última Actualización']
+        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
     except Exception as e:
         flash(f'Error al cargar datos: {e}', 'error')
         decisions = []
-        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo', 'Precio Venta Objetivo Alto', 'Beneficio Actual (%)', 'Última Actualización']
+        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
     finally:
         cur.close()
         db_pool.putconn(conn)
