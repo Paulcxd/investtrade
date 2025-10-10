@@ -27,18 +27,18 @@
                 {% for row in decisions %}
                     <tr>
                         <td>{{ row[1] }}</td> <!-- Símbolo -->
-                        <td>{{ row[2] }}</td> <!-- Precio Compra -->
+                        <td>{{ '%.2f'|format(row[2]) }}</td> <!-- Precio Compra con 2 decimales -->
                         <td>{{ row[3] }}</td> <!-- Fecha Compra -->
                         <td>
                             <form method="POST" style="display:inline;">
                                 <input type="hidden" name="decision_id" value="{{ row[0] }}">
-                                <input type="number" name="current_price" value="{{ row[4] }}" step="0.01" onchange="this.form.submit()" style="width:100px;">
+                                <input type="number" name="current_price" value="{{ '%.2f'|format(row[4]) }}" step="0.01" onchange="this.form.submit()" style="width:100px;">
                                 <input type="hidden" name="update_price" value="1">
                             </form>
-                        </td> <!-- Precio Actual (editable) -->
-                        <td>{{ row[5] }}</td> <!-- Precio Venta Objetivo Bajo 10% -->
-                        <td>{{ row[6] }}</td> <!-- Precio Venta Objetivo Alto 15% -->
-                        <td>{{ row[7] }}%</td> <!-- Beneficio Actual (%) con % -->
+                        </td> <!-- Precio Actual (editable) con 2 decimales -->
+                        <td>{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Venta Objetivo Bajo 10% con 2 decimales -->
+                        <td>{{ '%.2f'|format(row[6]) }}</td> <!-- Precio Venta Objetivo Alto 15% con 2 decimales -->
+                        <td>{{ '%.2f'|format(row[7]) }}%</td> <!-- Beneficio Actual (%) con 2 decimales y % -->
                         <td>{{ row[8] }}</td> <!-- Última Actualización -->
                     </tr>
                 {% endfor %}

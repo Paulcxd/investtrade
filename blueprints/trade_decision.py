@@ -24,7 +24,7 @@ def trade_decision():
     if request.method == 'POST':
         if 'update_price' in request.form:
             decision_id = int(request.form['decision_id'])
-            new_price = float(request.form['current_price'])
+            new_price = float(request.form['current_price'])  # Aseguramos que sea float
             try:
                 cur.execute("""
                     SELECT buy_price, buy_date FROM trade_decisions WHERE id = %s AND user_id = %s
@@ -32,6 +32,7 @@ def trade_decision():
                 result = cur.fetchone()
                 if result:
                     buy_price, buy_date = result
+                    buy_price = float(buy_price)  # Convertimos a float
                     current_profit = ((new_price - buy_price) / buy_price * 100)
                     target_sell_low, target_sell_high = calculate_targets(buy_price, buy_date)
                     cur.execute("""
@@ -50,9 +51,9 @@ def trade_decision():
                 db_pool.putconn(conn)
         else:
             symbol = request.form['symbol']
-            buy_price = float(request.form['buy_price'])
+            buy_price = float(request.form['buy_price'])  # Aseguramos que sea float
             buy_date_str = request.form['buy_date']
-            current_price = float(request.form['current_price'])
+            current_price = float(request.form['current_price'])  # Aseguramos que sea float
 
             buy_date = datetime.strptime(buy_date_str, '%Y-%m-%d').date()
             current_profit = ((current_price - buy_price) / buy_price * 100)
