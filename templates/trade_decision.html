@@ -27,7 +27,7 @@
                 {% for row in decisions %}
                     <tr>
                         <td>{{ row[1] }}</td> <!-- Símbolo -->
-                        <td>{{ '%.2f'|format(row[2]) }}</td> <!-- Precio Compra con 2 decimales -->
+                        <td>{{ '%.2f'|format(row[2]) }}</td> <!-- Precio Compra -->
                         <td>{{ row[3] }}</td> <!-- Fecha Compra -->
                         <td>
                             <form method="POST" style="display:inline;">
@@ -35,11 +35,15 @@
                                 <input type="number" name="current_price" value="{{ '%.2f'|format(row[4]) }}" step="0.01" onchange="this.form.submit()" style="width:100px;">
                                 <input type="hidden" name="update_price" value="1">
                             </form>
-                        </td> <!-- Precio Actual (editable) con 2 decimales -->
-                        <td>{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Venta Objetivo Bajo 10% con 2 decimales -->
-                        <td>{{ '%.2f'|format(row[6]) }}</td> <!-- Precio Venta Objetivo Alto 15% con 2 decimales -->
-                        <td>{{ '%.2f'|format(row[7]) }}%</td> <!-- Beneficio Actual (%) con 2 decimales y % -->
-                        <td>{{ row[8] }}</td> <!-- Última Actualización -->
+                        </td> <!-- Precio Actual -->
+                        <td>{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Venta Objetivo Bajo 10% -->
+                        <td>{{ '%.2f'|format(row[6]) }}</td> <!-- Ganancia Objetivo Bajo 10% -->
+                        <td>{{ '%.2f'|format(row[7]) }}%</td> <!-- Porcentaje Objetivo Bajo 10% -->
+                        <td>{{ '%.2f'|format(row[8]) }}</td> <!-- Precio Venta Objetivo Alto 15% -->
+                        <td>{{ '%.2f'|format(row[9]) }}</td> <!-- Ganancia Objetivo Alto 15% -->
+                        <td>{{ '%.2f'|format(row[10]) }}%</td> <!-- Porcentaje Objetivo Alto 15% -->
+                        <td>{{ '%.2f'|format(row[11]) }}%</td> <!-- Beneficio Actual (%) -->
+                        <td>{{ row[12] }}</td> <!-- Última Actualización -->
                     </tr>
                 {% endfor %}
             </tbody>
