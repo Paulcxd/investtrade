@@ -45,6 +45,9 @@ def trade_decision():
                     flash('Decisión no encontrada', 'error')
             except Exception as e:
                 flash(f'Error: {e}', 'error')
+            finally:
+                cur.close()
+                db_pool.putconn(conn)
         else:
             symbol = request.form['symbol']
             buy_price = float(request.form['buy_price'])
@@ -64,16 +67,22 @@ def trade_decision():
                 flash('Datos ingresados', 'success')
             except Exception as e:
                 flash(f'Error: {e}', 'error')
-        finally:
-            cur.close()
-            db_pool.putconn(conn)
+            finally:
+                cur.close()
+                db_pool.putconn(conn)
         return redirect(url_for('trade_decision.trade_decision'))
 
     # GET: Mostrar datos
-    cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, target_sell_low, target_sell_high, current_profit, updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
-    decisions = cur.fetchall()
-    columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo', 'Precio Venta Objetivo Alto', 'Beneficio Actual (%)', 'Última Actualización']
-    cur.close()
-    db_pool.putconn(conn)
+    try:
+        cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, target_sell_low, target_sell_high, current_profit, updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
+        decisions = cur.fetchall()
+        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo', 'Precio Venta Objetivo Alto', 'Beneficio Actual (%)', 'Última Actualización']
+    except Exception as e:
+        flash(f'Error al cargar datos: {e}', 'error')
+        decisions = []
+        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo', 'Precio Venta Objetivo Alto', 'Beneficio Actual (%)', 'Última Actualización']
+    finally:
+        cur.close()
+        db_pool.putconn(conn)
 
     return render_template('trade_decision.html', decisions=decisions, columns=columns)
