@@ -2,11 +2,42 @@
 {% block title %}Inicio - InvestTrade{% endblock %}
 {% block head %}
     <link rel="stylesheet" href="{{ url_for('home.static', filename='css/home.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {% endblock %}
 {% block content %}
     <div class="dashboard-content">
         <h1>Bienvenido, {{ username }}!</h1>
         <p>Esta es tu página de inicio para gestionar datos de trading en XTB.</p>
+        
+        <!-- Métricas rápidas -->
+        <div class="metrics-container">
+            <div class="metric-card">
+                <h3>Ganancias Hoy</h3>
+                <p class="metric-value" id="today-profit">Cargando...</p>
+            </div>
+            <div class="metric-card">
+                <h3>Ganancias Semanales</h3>
+                <p class="metric-value" id="weekly-profit">Cargando...</p>
+            </div>
+            <div class="metric-card">
+                <h3>Ganancias Mensuales</h3>
+                <p class="metric-value" id="monthly-profit">Cargando...</p>
+            </div>
+        </div>
+        
+        <!-- Gráficos -->
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>Ganancias por Período</h3>
+                <canvas id="profitChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Ganancias por Empresa</h3>
+                <canvas id="symbolChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Enlace a datos -->
         <p><a href="{{ url_for('data.data') }}">Actualizar y visualizar datos de trading</a></p>
     </div>
 {% endblock %}
