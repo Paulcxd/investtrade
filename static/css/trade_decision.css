@@ -1,70 +1,132 @@
-.decision-form {
-    max-width: 500px;
-    margin: 20px auto;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.decision-form label {
-    display: block;
-    margin-top: 10px;
-    font-weight: bold;
-}
-
-.decision-form input {
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    box-sizing: border-box;
-}
-
-.decision-form button {
-    background-color: #4CAF50;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.decision-form button:hover {
-    background-color: #45a049;
-}
-
-.decision-table {
+.decision-table, .history-table {
     width: 100%;
     border-collapse: collapse;
     margin: 20px 0;
-    font-size: 0.9em;
+    font-family: Arial, sans-serif;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
-.decision-table th,
-.decision-table td {
+.decision-table th, .decision-table td,
+.history-table th, .history-table td {
     padding: 12px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
+    text-align: center;
+    border: 1px solid #ddd;
 }
 
-.decision-table th {
-    background-color: #4CAF50;
+.decision-table th, .history-table th {
+    background-color: #4a90e2;
     color: white;
-    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
 }
 
-.decision-table tr:nth-child(even) {
+.decision-table tr:nth-child(even),
+.history-table tr:nth-child(even) {
     background-color: #f9f9f9;
 }
 
-.decision-table tr:hover {
-    background-color: #f1f1f1;
+.decision-table tr.negative-profit {
+    background-color: #ffcccc; /* Rojo claro para beneficios negativos */
 }
 
-.decision-table input[type="number"] {
-    padding: 5px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+.decision-table tr.positive-profit {
+    background-color: #ccffcc; /* Verde claro para beneficios positivos */
+}
+
+.low-10 {
+    background-color: #e6f3ff; /* Azul claro para Bajo 10% */
+}
+
+.high-15 {
+    background-color: #ffe6e6; /* Rosa claro para Alto 15% */
+}
+
+.sell-form, .delete-form {
+    display: inline;
+    margin: 0;
+}
+
+.sell-input {
+    width: 80px;
+    padding: 2px;
+    margin-right: 5px;
+}
+
+.pagination {
+    margin: 20px 0;
+    text-align: center;
+}
+
+.pagination button {
+    padding: 8px 12px;
+    margin: 0 5px;
+    background-color: #4a90e2;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.pagination button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Estilos responsivos para celulares (max-width: 768px) */
+@media (max-width: 768px) {
+    .decision-table, .history-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .decision-table th,
+    .decision-table td,
+    .history-table th,
+    .history-table td {
+        min-width: 120px;
+    }
+
+    /* Ocultar columnas no deseadas en "Tus Decisiones" */
+    .decision-table thead th:nth-child(n+4):not(:nth-child(4)):not(:nth-child(5)):not(:nth-child(6)):not(:nth-child(7)):not(:nth-child(8)):not(:nth-child(9)),
+    .decision-table tbody td:nth-child(n+4):not(:nth-child(4)):not(:nth-child(5)):not(:nth-child(6)):not(:nth-child(7)):not(:nth-child(8)):not(:nth-child(9)) {
+        display: none;
+    }
+
+    /* Ajustar "Beneficio Actual" a una sola columna en móviles */
+    .decision-table thead th:nth-child(4),
+    .decision-table tbody td:nth-child(4) {
+        display: table-cell;
+    }
+    .decision-table thead th:nth-child(5),
+    .decision-table tbody td:nth-child(5),
+    .decision-table thead th:nth-child(6),
+    .decision-table tbody td:nth-child(6) {
+        display: none;
+    }
+
+    /* Asegurar que "Acción" siempre sea visible */
+    .decision-table thead th:last-child,
+    .decision-table tbody td:last-child {
+        display: table-cell;
+    }
+
+    /* Ocultar columnas no deseadas en "Historial de Ventas" */
+    .history-table thead th:nth-child(1), /* ID */
+    .history-table tbody td:nth-child(1),
+    .history-table thead th:nth-child(6), /* Precio Venta */
+    .history-table tbody td:nth-child(6) {
+        display: none;
+    }
+
+    /* Ajustar formulario para móviles */
+    .decision-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .decision-form label,
+    .decision-form input,
+    .decision-form button {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }
