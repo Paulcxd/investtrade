@@ -39,7 +39,7 @@ def trade_decision():
                     buy_price, buy_date = result
                     buy_price = float(buy_price)
                     current_price = buy_price + net_profit  # Recalcular Precio Actual
-                    current_profit_pct = (net_profit / buy_price * 100) if buy_price != 0 else 0  # Recalcular %
+                    current_profit_pct = (net_profit / buy_price * 100) if buy_price != 0 else 0  # Recalcular % correctamente
                     cur.execute("""
                         UPDATE trade_decisions 
                         SET current_price = %s, current_profit = %s, updated_at = CURRENT_TIMESTAMP 
@@ -141,7 +141,7 @@ def trade_decision():
     for row in decisions:
         id_, symbol, buy_price, buy_date, current_price, current_profit, updated_at = row
         net_profit = current_price - buy_price  # Calcular Beneficio Neto $ desde Precio Actual
-        current_profit_pct = current_profit  # Ya está en porcentaje
+        current_profit_pct = (net_profit / buy_price * 100) if buy_price != 0 else 0  # Recalcular % correctamente
         pct_low, gain_low, sell_price_low, pct_high, gain_high, sell_price_high = calculate_targets(buy_price, buy_date)
         decisions_with_calcs.append((id_, symbol, buy_price, buy_date, net_profit, current_price, current_profit_pct, sell_price_low, gain_low, pct_low, sell_price_high, gain_high, pct_high, updated_at))
 
