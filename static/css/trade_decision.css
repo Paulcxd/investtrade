@@ -1,4 +1,4 @@
-/* trade_decision.css - Versión Corregida */
+/* trade_decision.css - Versión Simple */
 :root {
     --primary-color: #2563eb;
     --primary-dark: #1d4ed8;
@@ -64,7 +64,7 @@
     background: var(--primary-dark);
 }
 
-/* Tablas mejoradas */
+/* Tablas */
 .decision-table, .history-table {
     width: 100%;
     border-collapse: collapse;
@@ -91,18 +91,6 @@
     font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    position: sticky;
-    top: 0;
-}
-
-.decision-table tr:last-child td,
-.history-table tr:last-child td {
-    border-bottom: none;
-}
-
-.decision-table tr:hover,
-.history-table tr:hover {
-    background-color: #f8fafc;
 }
 
 /* Estados de beneficio */
@@ -116,9 +104,9 @@
     border-left: 4px solid var(--success-color);
 }
 
-.decision-table tr.negative-profit:hover,
-.decision-table tr.positive-profit:hover {
-    background-color: #f1f5f9;
+.decision-table tr:hover,
+.history-table tr:hover {
+    background-color: #f8fafc;
 }
 
 /* Colores para objetivos */
@@ -134,23 +122,13 @@
     font-weight: 600;
 }
 
-/* Formularios inline */
+/* Botones de acción */
 .sell-form, .delete-form {
     display: inline-flex;
     gap: 8px;
     margin: 0;
 }
 
-.sell-input {
-    width: 80px;
-    padding: 6px 8px;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    font-size: 13px;
-    text-align: center;
-}
-
-/* Botones de acción */
 .sell-form button, .delete-form button {
     padding: 6px 12px;
     border: none;
@@ -179,36 +157,13 @@
     background: #dc2626;
 }
 
-/* Paginación */
-.pagination {
-    margin: 24px 0;
-    text-align: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-}
-
-.pagination button {
-    padding: 10px 16px;
-    background: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
+.sell-input {
+    width: 80px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
     font-size: 13px;
-    transition: background 0.2s;
-}
-
-.pagination button:hover:not(:disabled) {
-    background: var(--primary-dark);
-}
-
-.pagination button:disabled {
-    background: #cbd5e1;
-    cursor: not-allowed;
-    opacity: 0.6;
+    text-align: center;
 }
 
 /* Badges para porcentajes */
@@ -230,35 +185,15 @@
     color: #be185d;
 }
 
-/* Estilos responsivos para tablets (max-width: 1024px) */
-@media (max-width: 1024px) {
-    .decision-table th, .decision-table td,
-    .history-table th, .history-table td {
-        padding: 12px 14px;
-        font-size: 13px;
-    }
-    
-    .decision-form {
-        padding: 20px;
-    }
-}
-
-/* Estilos responsivos para celulares (max-width: 768px) */
+/* Estilos responsivos para móviles */
 @media (max-width: 768px) {
     .decision-form {
         padding: 16px;
-        margin-bottom: 24px;
-    }
-    
-    .decision-form input {
-        padding: 12px;
-        margin-bottom: 12px;
     }
     
     .decision-table, .history-table {
         display: block;
         overflow-x: auto;
-        border-radius: 6px;
     }
     
     .decision-table th, .decision-table td,
@@ -268,110 +203,24 @@
         min-width: 100px;
     }
     
-    /* CORRECCIÓN: Solo ocultar columnas específicas en móviles para Decisiones */
-    .decision-table thead th:nth-child(5), /* Precio Actual */
+    /* Ocultar columnas en móviles */
+    .decision-table thead th:nth-child(5),
     .decision-table tbody td:nth-child(5),
-    .decision-table thead th:nth-child(6), /* Ganancia Objetivo Bajo */
+    .decision-table thead th:nth-child(6),
     .decision-table tbody td:nth-child(6),
-    .decision-table thead th:nth-child(8), /* Precio Venta Objetivo Alto */
+    .decision-table thead th:nth-child(8),
     .decision-table tbody td:nth-child(8),
-    .decision-table thead th:nth-child(9), /* Ganancia Objetivo Alto */
+    .decision-table thead th:nth-child(9),
     .decision-table tbody td:nth-child(9) {
         display: none;
     }
     
-    /* CORRECCIÓN: Solo ocultar columnas específicas en móviles para Historial */
-    .history-table thead th:nth-child(1), /* ID */
+    .history-table thead th:nth-child(1),
     .history-table tbody td:nth-child(1),
-    .history-table thead th:nth-child(6), /* Precio Venta */
+    .history-table thead th:nth-child(6),
     .history-table tbody td:nth-child(6) {
         display: none;
     }
-    
-    /* Ajustar header para mostrar solo lo esencial */
-    .decision-table thead th:nth-child(4)::after {
-        content: " ($)";
-        font-size: 10px;
-        opacity: 0.7;
-    }
-    
-    /* Botones más compactos */
-    .sell-form, .delete-form {
-        flex-direction: column;
-        gap: 4px;
-    }
-    
-    .sell-form button, .delete-form button {
-        padding: 4px 8px;
-        font-size: 11px;
-    }
-    
-    .pagination {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    
-    .pagination button {
-        padding: 8px 12px;
-        font-size: 12px;
-    }
-}
-
-/* Estilos para pantallas muy pequeñas (max-width: 480px) */
-@media (max-width: 480px) {
-    .decision-form {
-        padding: 12px;
-    }
-    
-    .decision-table th, .decision-table td,
-    .history-table th, .history-table td {
-        padding: 8px 6px;
-        font-size: 11px;
-        min-width: 80px;
-    }
-    
-    /* En pantallas muy pequeñas, mantener las mismas columnas visibles */
-    .decision-table thead th:nth-child(5), /* Precio Actual */
-    .decision-table tbody td:nth-child(5),
-    .decision-table thead th:nth-child(6), /* Ganancia Objetivo Bajo */
-    .decision-table tbody td:nth-child(6),
-    .decision-table thead th:nth-child(8), /* Precio Venta Objetivo Alto */
-    .decision-table tbody td:nth-child(8),
-    .decision-table thead th:nth-child(9), /* Ganancia Objetivo Alto */
-    .decision-table tbody td:nth-child(9) {
-        display: none;
-    }
-    
-    .history-table thead th:nth-child(1), /* ID */
-    .history-table tbody td:nth-child(1),
-    .history-table thead th:nth-child(6), /* Precio Venta */
-    .history-table tbody td:nth-child(6) {
-        display: none;
-    }
-    
-    .sell-input {
-        width: 60px;
-        padding: 4px 6px;
-    }
-}
-
-/* Animaciones suaves */
-.decision-table tr,
-.history-table tr {
-    transition: background-color 0.2s ease;
-}
-
-.decision-form button,
-.sell-form button,
-.delete-form button,
-.pagination button {
-    transition: all 0.2s ease;
-}
-
-/* Estados de carga */
-.loading {
-    opacity: 0.7;
-    pointer-events: none;
 }
 
 /* Mejoras visuales para números */
@@ -389,77 +238,38 @@
     color: var(--text-light);
 }
 
-/* Estilos para botones de símbolos */
-.symbol-buttons {
-    margin-bottom: 24px;
-    padding: 16px;
-    background: #f8fafc;
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.page-header h1 {
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--text-light);
+    font-size: 16px;
+}
+
+.card {
+    background: white;
     border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 24px;
     border: 1px solid var(--border-color);
 }
 
-.symbol-buttons h3 {
-    margin: 0 0 12px 0;
-    font-size: 14px;
+.card h2 {
     color: var(--text-dark);
-    font-weight: 600;
-}
-
-.symbol-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 8px;
-}
-
-.symbol-btn {
-    background: var(--primary-color);
-    color: white;
-    border: none;
-    padding: 10px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    text-align: center;
-}
-
-.symbol-btn:hover {
-    background: var(--primary-dark);
-    transform: translateY(-1px);
-}
-
-.symbol-btn.active {
-    background: var(--success-color);
-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
-}
-
-/* Estilos para el label del precio actual */
-.decision-form small {
-    color: var(--text-light);
-    font-weight: normal;
-    font-size: 11px;
-}
-
-/* Mejoras responsivas para los botones de símbolos */
-@media (max-width: 768px) {
-    .symbol-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-    }
-    
-    .symbol-btn {
-        padding: 8px 10px;
-        font-size: 11px;
-    }
-}
-
-@media (max-width: 480px) {
-    .symbol-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .symbol-buttons {
-        padding: 12px;
-    }
+    margin-bottom: 20px;
+    font-size: 20px;
 }
