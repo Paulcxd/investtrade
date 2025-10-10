@@ -10,12 +10,12 @@ def calculate_targets(buy_price, buy_date):
     buy_price = float(buy_price)
     days_held = (datetime.now().date() - buy_date).days
     if days_held == 0:
-        days_held = 1  # Evitar división por cero
+        days_held = 1  # Evitar división por cero, antes era 252 sin contar fines de semana
     pct_low = (pow(1 + 0.10, days_held / 252) - 1) * 100
-    gain_low = buy_price * (pow(1 + 0.10, days_held / 252) - 1)
+    gain_low = buy_price * (pow(1 + 0.10, days_held / 365) - 1)
     sell_price_low = buy_price + gain_low
     pct_high = (pow(1 + 0.15, days_held / 252) - 1) * 100
-    gain_high = buy_price * (pow(1 + 0.15, days_held / 252) - 1)
+    gain_high = buy_price * (pow(1 + 0.15, days_held / 365) - 1)
     sell_price_high = buy_price + gain_high
     return pct_low, gain_low, sell_price_low, pct_high, gain_high, sell_price_high
 
