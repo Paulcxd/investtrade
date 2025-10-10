@@ -388,3 +388,78 @@
 .neutral-number {
     color: var(--text-light);
 }
+
+/* Estilos para botones de símbolos */
+.symbol-buttons {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+}
+
+.symbol-buttons h3 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.symbol-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+}
+
+.symbol-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.symbol-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.symbol-btn.active {
+    background: var(--success-color);
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+}
+
+/* Estilos para el label del precio actual */
+.decision-form small {
+    color: var(--text-light);
+    font-weight: normal;
+    font-size: 11px;
+}
+
+/* Mejoras responsivas para los botones de símbolos */
+@media (max-width: 768px) {
+    .symbol-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+    
+    .symbol-btn {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .symbol-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .symbol-buttons {
+        padding: 12px;
+    }
+}

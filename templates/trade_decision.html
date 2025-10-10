@@ -11,29 +11,44 @@
     
     <div class="card">
         <h2>➕ Nueva Decisión</h2>
-        <form method="POST" class="decision-form">
+        <form method="POST" class="decision-form" id="decisionForm">
+            <div class="symbol-buttons">
+                <h3>Selecciona un símbolo:</h3>
+                <div class="symbol-grid">
+                    <button type="button" class="symbol-btn" data-symbol="AMZN.US">AMZN.US</button>
+                    <button type="button" class="symbol-btn" data-symbol="NVDA.US">NVDA.US</button>
+                    <button type="button" class="symbol-btn" data-symbol="MSFT.US">MSFT.US</button>
+                    <button type="button" class="symbol-btn" data-symbol="TSLA.US">TSLA.US</button>
+                    <button type="button" class="symbol-btn" data-symbol="GOOGL.US">GOOGL.US</button>
+                    <button type="button" class="symbol-btn" data-symbol="AAPL.US">AAPL.US</button>
+                    <button type="button" class="symbol-btn" data-symbol="NDAQ.US">NDAQ.US</button>
+                    <button type="button" class="symbol-btn" data-symbol="META.US">META.US</button>
+                </div>
+            </div>
+            
             <div class="form-grid">
                 <div class="form-group">
                     <label for="symbol">Símbolo</label>
-                    <input type="text" name="symbol" placeholder="Ej: AAPL" required>
+                    <input type="text" name="symbol" id="symbol" placeholder="Ej: AAPL.US" required readonly>
                 </div>
                 <div class="form-group">
                     <label for="buy_price">Precio de Compra ($)</label>
-                    <input type="number" name="buy_price" step="0.01" placeholder="0.00" required>
+                    <input type="number" name="buy_price" id="buy_price" step="0.01" placeholder="0.00" required>
                 </div>
                 <div class="form-group">
                     <label for="buy_date">Fecha de Compra</label>
-                    <input type="date" name="buy_date" required>
+                    <input type="date" name="buy_date" id="buy_date" required>
                 </div>
                 <div class="form-group">
-                    <label for="current_price">Precio Actual ($)</label>
-                    <input type="number" name="current_price" step="0.01" placeholder="0.00" required>
+                    <label for="current_price">Precio Actual ($) <small>(opcional - por defecto será igual al precio de compra)</small></label>
+                    <input type="number" name="current_price" id="current_price" step="0.01" placeholder="Mismo que precio de compra">
                 </div>
             </div>
             <button type="submit" class="btn-primary">➕ Agregar Decisión</button>
         </form>
     </div>
 
+    <!-- El resto del contenido permanece igual -->
     <div class="card">
         <h2>📊 Decisiones Activas</h2>
         {% if decisions %}
@@ -159,4 +174,8 @@
             </div>
         {% endif %}
     </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/trade_decision.js') }}"></script>
 {% endblock %}

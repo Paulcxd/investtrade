@@ -99,6 +99,10 @@ def trade_decision():
             buy_price = float(request.form['buy_price'])
             buy_date_str = request.form['buy_date']
             current_price = float(request.form['current_price'])
+            if not current_price:  # Si está vacío
+                current_price = buy_price  # Usar el mismo precio de compra
+            else:
+                current_price = float(current_price)
 
             buy_date = datetime.strptime(buy_date_str, '%Y-%m-%d').date()
             current_profit = ((current_price - buy_price) / buy_price * 100)
