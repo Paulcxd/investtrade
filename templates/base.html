@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}InvestTrade{% endblock %}</title>
-    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -13,8 +13,9 @@
         <div class="nav-container">
             <a href="{{ url_for('home.home') }}" class="logo">💸 InvestTrade</a>
             <ul class="nav-links">
-                <li><a href="{{ url_for('home.home') }}">Inicio</a></li>
                 {% if current_user.is_authenticated %}
+                    <li><a href="{{ url_for('home.home') }}">Inicio</a></li>
+                    <li><a href="{{ url_for('data.data') }}">Datos Trading</a></li>
                     <li><a href="{{ url_for('logout') }}">Cerrar Sesión</a></li>
                 {% else %}
                     <li><a href="{{ url_for('login') }}">Iniciar Sesión</a></li>
@@ -33,6 +34,5 @@
         {% endwith %}
         {% block content %}{% endblock %}
     </div>
-    {% block scripts %}{% endblock %}
 </body>
 </html>

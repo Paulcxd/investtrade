@@ -1,8 +1,9 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
-import psycopg2
 from werkzeug.security import generate_password_hash, check_password_hash
-from db import db_pool  # Import db_pool from db.py
+import os
+from dotenv import load_dotenv
+from config import db_pool
 from blueprints.home import home_bp
 from blueprints.data import data_bp
 
@@ -10,7 +11,10 @@ from blueprints.data import data_bp
 load_dotenv()
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+secret_key = os.getenv('SECRET_KEY')
+if not secret_key:
+    raise ValueError("SECRET_KEY no está configurado en .env")
+app.config['SECRET_KEY'] = secret_key
 
 # Configurar Flask-Login
 login_manager = LoginManager()
@@ -34,6 +38,9 @@ def load_user(user_id):
             if user:
                 return User(user[0], user[1], user[2])
             return None
+    except Exception as e:
+        print(f"Error en load_user: {e}")
+        return None
     finally:
         db_pool.putconn(conn)
 
@@ -58,9 +65,12 @@ def login():
                 if user and check_password_hash(user[3], password):
                     user_obj = User(user[0], user[1], user[2])
                     login_user(user_obj)
+                    flash('Inicio de sesión exitoso', 'success')
                     return redirect(url_for('home.home'))
                 else:
                     flash('Usuario o contraseña incorrectos', 'error')
+        except Exception as e:
+            flash(f'Error: {e}', 'error')
         finally:
             db_pool.putconn(conn)
     return render_template('login.html')
@@ -86,6 +96,8 @@ def register():
                     conn.commit()
                     flash('Registro exitoso, por favor inicia sesión', 'success')
                     return redirect(url_for('login'))
+        except Exception as e:
+            flash(f'Error: {e}', 'error')
         finally:
             db_pool.putconn(conn)
     return render_template('login.html')
@@ -94,6 +106,7 @@ def register():
 @login_required
 def logout():
     logout_user()
+    flash('Has cerrado sesión correctamente', 'success')
     return redirect(url_for('login'))
 
 if __name__ == '__main__':

@@ -63,8 +63,6 @@ body {
     color: #155724;
 }
 
-/* LOGIN*/
-
 .login-container {
     background-color: white;
     padding: 20px;
@@ -117,4 +115,3 @@ body {
 .login-container .toggle a:hover {
     text-decoration: underline;
 }
-

@@ -4,10 +4,10 @@
     <link rel="stylesheet" href="{{ url_for('home.static', filename='css/home.css') }}">
 {% endblock %}
 {% block content %}
-    <h1>Bienvenido al panel de control de InvestTrade</h1>
-    <p>¡Aquí podrás gestionar tus operaciones de trading!</p>
     <div class="dashboard-content">
-        <p>Esta es la página de inicio. Pronto añadiremos gráficos y datos de mercado.</p>
+        <h1>Bienvenido, {{ username }}!</h1>
+        <p>Esta es tu página de inicio para gestionar datos de trading en XTB.</p>
+        <p><a href="{{ url_for('data.data') }}">Actualizar y visualizar datos de trading</a></p>
     </div>
 {% endblock %}
 {% block scripts %}

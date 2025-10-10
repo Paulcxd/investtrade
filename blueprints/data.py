@@ -3,9 +3,9 @@ from flask_login import login_required, current_user
 import pandas as pd
 from datetime import datetime, timedelta
 from io import BytesIO
-from investtrade import db_pool  # Cambio: import absoluto
+from config import db_pool
 
-data_bp = Blueprint('data', __name__, template_folder='../templates')
+data_bp = Blueprint('data', __name__, template_folder='../templates', static_folder='../static')
 
 def excel_to_datetime(serial):
     if pd.isna(serial):
@@ -35,19 +35,17 @@ def data():
 
         try:
             with pd.ExcelFile(BytesIO(file.read())) as xls:
-                # Procesar CLOSED POSITION HISTORY (skiprows=7 para datos desde row9)
+                # Procesar CLOSED POSITION HISTORY
                 df_closed = pd.read_excel(xls, sheet_name='CLOSED POSITION HISTORY', skiprows=7)
-                df_closed = df_closed.dropna(subset=['Position'])  # Ignorar filas vacías/totales
+                df_closed = df_closed.dropna(subset=['Position'])
                 df_closed['Open time'] = df_closed['Open time'].apply(excel_to_datetime)
                 df_closed['Close time'] = df_closed['Close time'].apply(excel_to_datetime)
 
-                # Obtener max close_time
                 cur.execute("SELECT MAX(close_time) FROM closed_positions WHERE user_id = %s", (user_id,))
                 max_close_time = cur.fetchone()[0]
                 if max_close_time:
                     df_closed = df_closed[df_closed['Close time'] > max_close_time]
 
-                # Insertar si hay nuevos
                 for _, row in df_closed.iterrows():
                     cur.execute("""
                         INSERT INTO closed_positions (user_id, position_id, symbol, type, volume, open_time, open_price, close_time, close_price,
@@ -58,12 +56,11 @@ def data():
                           row['Open origin'], row['Close origin'], row['Purchase value'], row['Sale value'], row['SL'], row['TP'], row['Margin'],
                           row['Commission'], row['Swap'], row['Rollover'], row['Gross P/L'], row['Comment']))
 
-                # Procesar OPEN POSITION 10102025 (skiprows=6 para datos desde row8)
+                # Procesar OPEN POSITION 10102025
                 df_open = pd.read_excel(xls, sheet_name='OPEN POSITION 10102025', skiprows=6)
                 df_open = df_open.dropna(subset=['Position'])
                 df_open['Open time'] = df_open['Open time'].apply(excel_to_datetime)
 
-                # UPSERT
                 for _, row in df_open.iterrows():
                     cur.execute("""
                         INSERT INTO open_positions (user_id, position_id, symbol, type, volume, open_time, open_price, market_price, purchase_value,
@@ -78,12 +75,11 @@ def data():
                     """, (user_id, row['Position'], row['Symbol'], row['Type'], row['Volume'], row['Open time'], row['Open price'], row['Market price'],
                           row['Purchase value'], row['SL'], row['TP'], row['Margin'], row['Commission'], row['Swap'], row['Rollover'], row['Gross P/L'], row['Comment']))
 
-                # Procesar PENDING ORDERS HISTORY (skiprows=6, similar)
+                # Procesar PENDING ORDERS HISTORY
                 df_pending = pd.read_excel(xls, sheet_name='PENDING ORDERS HISTORY ', skiprows=6)
                 df_pending = df_pending.dropna(subset=['ID'])
                 df_pending['Open time'] = df_pending['Open time'].apply(excel_to_datetime)
 
-                # UPSERT
                 for _, row in df_pending.iterrows():
                     cur.execute("""
                         INSERT INTO pending_orders (user_id, order_id, symbol, purchase_value, nominal_value, price, margin, type, order_side, sl, tp, open_time)
@@ -95,18 +91,16 @@ def data():
                     """, (user_id, row['ID'], row['Symbol'], row['Purchase value'], row['Nominal Value'], row['Price'], row['Margin'], row['Type'], row['side'],
                           row['SL'], row['TP'], row['Open time']))
 
-                # Procesar CASH OPERATION HISTORY (skiprows=6)
+                # Procesar CASH OPERATION HISTORY
                 df_cash = pd.read_excel(xls, sheet_name='CASH OPERATION HISTORY', skiprows=6)
                 df_cash = df_cash.dropna(subset=['ID'])
                 df_cash['Time'] = df_cash['Time'].apply(excel_to_datetime)
 
-                # Obtener max time
                 cur.execute("SELECT MAX(time) FROM cash_operations WHERE user_id = %s", (user_id,))
                 max_time = cur.fetchone()[0]
                 if max_time:
                     df_cash = df_cash[df_cash['Time'] > max_time]
 
-                # Insertar nuevos
                 for _, row in df_cash.iterrows():
                     cur.execute("""
                         INSERT INTO cash_operations (user_id, operation_id, type, time, comment, symbol, amount)
@@ -124,24 +118,19 @@ def data():
             db_pool.putconn(conn)
         return redirect(url_for('data.data'))
 
-    # GET: Obtener datos para visualización (últimas 10 filas)
     try:
-        # Closed positions
         cur.execute("SELECT * FROM closed_positions WHERE user_id = %s ORDER BY close_time DESC LIMIT 10", (user_id,))
         closed_positions = cur.fetchall()
         closed_columns = [desc[0] for desc in cur.description]
 
-        # Open positions
         cur.execute("SELECT * FROM open_positions WHERE user_id = %s ORDER BY open_time DESC LIMIT 10", (user_id,))
         open_positions = cur.fetchall()
         open_columns = [desc[0] for desc in cur.description]
 
-        # Pending orders
         cur.execute("SELECT * FROM pending_orders WHERE user_id = %s ORDER BY open_time DESC LIMIT 10", (user_id,))
         pending_orders = cur.fetchall()
         pending_columns = [desc[0] for desc in cur.description]
 
-        # Cash operations
         cur.execute("SELECT * FROM cash_operations WHERE user_id = %s ORDER BY time DESC LIMIT 10", (user_id,))
         cash_operations = cur.fetchall()
         cash_columns = [desc[0] for desc in cur.description]
