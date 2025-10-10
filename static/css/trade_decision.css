@@ -1,132 +1,367 @@
+/* trade_decision.css - Versión Mejorada */
+:root {
+    --primary-color: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --light-bg: #f8fafc;
+    --border-color: #e2e8f0;
+    --text-dark: #1e293b;
+    --text-light: #64748b;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --radius: 8px;
+}
+
+/* Estilos generales */
+.decision-form {
+    background: white;
+    padding: 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
+    border: 1px solid var(--border-color);
+}
+
+.decision-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 14px;
+}
+
+.decision-form input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.decision-form input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.decision-form button {
+    background: var(--primary-color);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-size: 14px;
+}
+
+.decision-form button:hover {
+    background: var(--primary-dark);
+}
+
+/* Tablas mejoradas */
 .decision-table, .history-table {
     width: 100%;
     border-collapse: collapse;
     margin: 20px 0;
-    font-family: Arial, sans-serif;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: white;
 }
 
 .decision-table th, .decision-table td,
 .history-table th, .history-table td {
-    padding: 12px;
+    padding: 14px 16px;
     text-align: center;
-    border: 1px solid #ddd;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
 }
 
 .decision-table th, .history-table th {
-    background-color: #4a90e2;
+    background: var(--primary-color);
     color: white;
-    font-weight: bold;
+    font-weight: 600;
+    font-size: 13px;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: sticky;
+    top: 0;
 }
 
-.decision-table tr:nth-child(even),
-.history-table tr:nth-child(even) {
-    background-color: #f9f9f9;
+.decision-table tr:last-child td,
+.history-table tr:last-child td {
+    border-bottom: none;
 }
 
+.decision-table tr:hover,
+.history-table tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Estados de beneficio */
 .decision-table tr.negative-profit {
-    background-color: #ffcccc; /* Rojo claro para beneficios negativos */
+    background-color: #fef2f2;
+    border-left: 4px solid var(--danger-color);
 }
 
 .decision-table tr.positive-profit {
-    background-color: #ccffcc; /* Verde claro para beneficios positivos */
+    background-color: #f0fdf4;
+    border-left: 4px solid var(--success-color);
 }
 
+.decision-table tr.negative-profit:hover,
+.decision-table tr.positive-profit:hover {
+    background-color: #f1f5f9;
+}
+
+/* Colores para objetivos */
 .low-10 {
-    background-color: #e6f3ff; /* Azul claro para Bajo 10% */
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+    color: #1e40af;
+    font-weight: 600;
 }
 
 .high-15 {
-    background-color: #ffe6e6; /* Rosa claro para Alto 15% */
+    background: linear-gradient(135deg, #fce7f3 0%, #fdf2f8 100%);
+    color: #be185d;
+    font-weight: 600;
 }
 
+/* Formularios inline */
 .sell-form, .delete-form {
-    display: inline;
+    display: inline-flex;
+    gap: 8px;
     margin: 0;
 }
 
 .sell-input {
     width: 80px;
-    padding: 2px;
-    margin-right: 5px;
-}
-
-.pagination {
-    margin: 20px 0;
+    padding: 6px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 13px;
     text-align: center;
 }
 
+/* Botones de acción */
+.sell-form button, .delete-form button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sell-form button {
+    background: var(--success-color);
+    color: white;
+}
+
+.sell-form button:hover {
+    background: #059669;
+}
+
+.delete-form button {
+    background: var(--danger-color);
+    color: white;
+}
+
+.delete-form button:hover {
+    background: #dc2626;
+}
+
+/* Paginación */
+.pagination {
+    margin: 24px 0;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+}
+
 .pagination button {
-    padding: 8px 12px;
-    margin: 0 5px;
-    background-color: #4a90e2;
+    padding: 10px 16px;
+    background: var(--primary-color);
     color: white;
     border: none;
+    border-radius: 6px;
     cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.pagination button:hover:not(:disabled) {
+    background: var(--primary-dark);
 }
 
 .pagination button:disabled {
-    background-color: #ccc;
+    background: #cbd5e1;
     cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Badges para porcentajes */
+.percent-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.percent-badge.low {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.percent-badge.high {
+    background: #fce7f3;
+    color: #be185d;
+}
+
+/* Estilos responsivos para tablets (max-width: 1024px) */
+@media (max-width: 1024px) {
+    .decision-table th, .decision-table td,
+    .history-table th, .history-table td {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+    
+    .decision-form {
+        padding: 20px;
+    }
 }
 
 /* Estilos responsivos para celulares (max-width: 768px) */
 @media (max-width: 768px) {
+    .decision-form {
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+    
+    .decision-form input {
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+    
     .decision-table, .history-table {
         display: block;
         overflow-x: auto;
+        border-radius: 6px;
     }
-
-    .decision-table th,
-    .decision-table td,
-    .history-table th,
-    .history-table td {
-        min-width: 120px;
+    
+    .decision-table th, .decision-table td,
+    .history-table th, .history-table td {
+        padding: 12px 8px;
+        font-size: 12px;
+        min-width: 100px;
     }
-
-    /* Ocultar columnas no deseadas en "Tus Decisiones" */
-    .decision-table thead th:nth-child(n+4):not(:nth-child(4)):not(:nth-child(5)):not(:nth-child(6)):not(:nth-child(7)):not(:nth-child(8)):not(:nth-child(9)),
-    .decision-table tbody td:nth-child(n+4):not(:nth-child(4)):not(:nth-child(5)):not(:nth-child(6)):not(:nth-child(7)):not(:nth-child(8)):not(:nth-child(9)) {
+    
+    /* Ocultar columnas menos importantes en móviles */
+    .decision-table thead th:nth-child(7), /* Porcentaje Objetivo Bajo */
+    .decision-table tbody td:nth-child(7),
+    .decision-table thead th:nth-child(8), /* Porcentaje Objetivo Alto */
+    .decision-table tbody td:nth-child(8) {
         display: none;
     }
-
-    /* Ajustar "Beneficio Actual" a una sola columna en móviles */
-    .decision-table thead th:nth-child(4),
-    .decision-table tbody td:nth-child(4) {
-        display: table-cell;
+    
+    /* Ajustar header para mostrar solo lo esencial */
+    .decision-table thead th:nth-child(4)::after {
+        content: " ($/%/P)";
+        font-size: 10px;
+        opacity: 0.7;
     }
-    .decision-table thead th:nth-child(5),
-    .decision-table tbody td:nth-child(5),
-    .decision-table thead th:nth-child(6),
-    .decision-table tbody td:nth-child(6) {
-        display: none;
-    }
-
-    /* Asegurar que "Acción" siempre sea visible */
-    .decision-table thead th:last-child,
-    .decision-table tbody td:last-child {
-        display: table-cell;
-    }
-
-    /* Ocultar columnas no deseadas en "Historial de Ventas" */
-    .history-table thead th:nth-child(1), /* ID */
-    .history-table tbody td:nth-child(1),
-    .history-table thead th:nth-child(6), /* Precio Venta */
-    .history-table tbody td:nth-child(6) {
-        display: none;
-    }
-
-    /* Ajustar formulario para móviles */
-    .decision-form {
-        display: flex;
+    
+    /* Botones más compactos */
+    .sell-form, .delete-form {
         flex-direction: column;
-        gap: 10px;
+        gap: 4px;
     }
-    .decision-form label,
-    .decision-form input,
-    .decision-form button {
-        width: 100%;
-        box-sizing: border-box;
+    
+    .sell-form button, .delete-form button {
+        padding: 4px 8px;
+        font-size: 11px;
     }
+    
+    .pagination {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .pagination button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
+
+/* Estilos para pantallas muy pequeñas (max-width: 480px) */
+@media (max-width: 480px) {
+    .decision-form {
+        padding: 12px;
+    }
+    
+    .decision-table th, .decision-table td,
+    .history-table th, .history-table td {
+        padding: 8px 6px;
+        font-size: 11px;
+        min-width: 80px;
+    }
+    
+    /* Ocultar más columnas en pantallas muy pequeñas */
+    .decision-table thead th:nth-child(3), /* Fecha Compra */
+    .decision-table tbody td:nth-child(3),
+    .history-table thead th:nth-child(3), /* Fecha Compra Historial */
+    .history-table tbody td:nth-child(3) {
+        display: none;
+    }
+    
+    .sell-input {
+        width: 60px;
+        padding: 4px 6px;
+    }
+}
+
+/* Animaciones suaves */
+.decision-table tr,
+.history-table tr {
+    transition: background-color 0.2s ease;
+}
+
+.decision-form button,
+.sell-form button,
+.delete-form button,
+.pagination button {
+    transition: all 0.2s ease;
+}
+
+/* Estados de carga */
+.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* Mejoras visuales para números */
+.positive-number {
+    color: var(--success-color);
+    font-weight: 600;
+}
+
+.negative-number {
+    color: var(--danger-color);
+    font-weight: 600;
+}
+
+.neutral-number {
+    color: var(--text-light);
 }
