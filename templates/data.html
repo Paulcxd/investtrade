@@ -2,6 +2,12 @@
 {% block title %}Datos Trading - InvestTrade{% endblock %}
 {% block head %}
     <link rel="stylesheet" href="{{ url_for('data.static', filename='css/home.css') }}">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 {% endblock %}
 {% block content %}
     <h1>Actualizar y Visualizar Datos de Trading</h1>
@@ -13,65 +19,117 @@
 
     <h2>Posiciones Cerradas (últimas 10)</h2>
     {% if closed_positions %}
-        <table>
-            <thead>
-                <tr>{% for col in closed_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-            </thead>
-            <tbody>
-                {% for row in closed_positions %}
-                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-container">
+            <input type="text" id="search-closed" placeholder="Buscar..." class="search-input">
+            <table id="closed-table" class="display">
+                <thead>
+                    <tr>{% for col in closed_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in closed_positions %}
+                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
         <p>No hay datos.</p>
     {% endif %}
 
     <h2>Posiciones Abiertas (últimas 10)</h2>
     {% if open_positions %}
-        <table>
-            <thead>
-                <tr>{% for col in open_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-            </thead>
-            <tbody>
-                {% for row in open_positions %}
-                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-container">
+            <input type="text" id="search-open" placeholder="Buscar..." class="search-input">
+            <table id="open-table" class="display">
+                <thead>
+                    <tr>{% for col in open_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in open_positions %}
+                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
         <p>No hay datos.</p>
     {% endif %}
 
     <h2>Órdenes Pendientes (últimas 10)</h2>
     {% if pending_orders %}
-        <table>
-            <thead>
-                <tr>{% for col in pending_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-            </thead>
-            <tbody>
-                {% for row in pending_orders %}
-                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-container">
+            <input type="text" id="search-pending" placeholder="Buscar..." class="search-input">
+            <table id="pending-table" class="display">
+                <thead>
+                    <tr>{% for col in pending_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in pending_orders %}
+                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
         <p>No hay datos.</p>
     {% endif %}
 
     <h2>Operaciones de Efectivo (últimas 10)</h2>
     {% if cash_operations %}
-        <table>
-            <thead>
-                <tr>{% for col in cash_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-            </thead>
-            <tbody>
-                {% for row in cash_operations %}
-                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-container">
+            <input type="text" id="search-cash" placeholder="Buscar..." class="search-input">
+            <table id="cash-table" class="display">
+                <thead>
+                    <tr>{% for col in cash_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in cash_operations %}
+                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
         <p>No hay datos.</p>
     {% endif %}
+
+    <script>
+        $(document).ready(function() {
+            // Inicializar DataTables para cada tabla
+            $('#closed-table').DataTable({
+                paging: true,
+                ordering: true,
+                searching: false // Desactivamos búsqueda global aquí, usaremos el input personalizado
+            });
+            $('#open-table').DataTable({
+                paging: true,
+                ordering: true,
+                searching: false
+            });
+            $('#pending-table').DataTable({
+                paging: true,
+                ordering: true,
+                searching: false
+            });
+            $('#cash-table').DataTable({
+                paging: true,
+                ordering: true,
+                searching: false
+            });
+
+            // Buscador personalizado para cada tabla
+            $('#search-closed').on('keyup', function() {
+                $('#closed-table').DataTable().search(this.value).draw();
+            });
+            $('#search-open').on('keyup', function() {
+                $('#open-table').DataTable().search(this.value).draw();
+            });
+            $('#search-pending').on('keyup', function() {
+                $('#pending-table').DataTable().search(this.value).draw();
+            });
+            $('#search-cash').on('keyup', function() {
+                $('#cash-table').DataTable().search(this.value).draw();
+            });
+        });
+    </script>
 {% endblock %}
