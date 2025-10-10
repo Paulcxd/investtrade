@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 data_bp = Blueprint('data', __name__, template_folder='../templates', static_folder='../static')
 
 def excel_to_datetime(serial):
-    if pd.isna(serial) or serial is None or pd.isnat(serial):
+    if pd.isna(serial) or serial is None or serial is pd.NaT:
         return None
     if isinstance(serial, (datetime, pd.Timestamp)):
         return serial
