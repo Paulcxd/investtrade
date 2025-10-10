@@ -146,7 +146,7 @@
                         <td>
                             <form method="POST" style="display:inline;">
                                 <input type="hidden" name="decision_id" value="{{ row[0] }}">
-                                <input type="number" name="net_profit" value="{{ '%.2f'|format(row[4]) }}" step="0.01" onchange="this.form.submit()" style="width:100px;">
+                                <input type="number" name="net_profit" value="{{ '%.2f'|format(row[4]) }}" step="0.01" onchange="this.form.submit()" style="width:50px;">
                                 <input type="hidden" name="update_profit" value="1">
                             </form>
                         </td> <!-- Beneficio Neto $ (editable) -->
