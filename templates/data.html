@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Datos Trading - InvestTrade{% endblock %}
 {% block head %}
-    <link rel="stylesheet" href="{{ url_for('data.static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/data.css') }}">
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
     <!-- jQuery -->
@@ -10,126 +10,191 @@
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 {% endblock %}
 {% block content %}
-    <h1>Actualizar y Visualizar Datos de Trading</h1>
-    <form method="POST" enctype="multipart/form-data">
-        <label for="file">Subir archivo XLSX de XTB:</label>
-        <input type="file" name="file" accept=".xlsx" required>
-        <button type="submit">Actualizar</button>
-    </form>
+<div class="data-container">
+    <div class="data-header">
+        <h1>📊 Datos de Trading</h1>
+        <p class="data-subtitle">Actualiza y visualiza toda la información de tus operaciones en XTB</p>
+    </div>
 
-    <h2>Posiciones Cerradas (últimas 10)</h2>
-    {% if closed_positions %}
-        <div class="table-container">
-            <input type="text" id="search-closed" placeholder="Buscar..." class="search-input">
-            <table id="closed-table" class="display">
-                <thead>
-                    <tr>{% for col in closed_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-                </thead>
-                <tbody>
-                    {% for row in closed_positions %}
-                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <section class="upload-section">
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <div>
+                <div class="upload-label">Subir archivo XLSX de XTB</div>
+                <div class="file-input-wrapper">
+                    <input type="file" name="file" accept=".xlsx" class="file-input" required>
+                </div>
+            </div>
+            <button type="submit" class="upload-btn">
+                <span class="upload-icon">📤</span>
+                Actualizar Datos
+            </button>
+        </form>
+    </section>
+
+    <section class="data-section">
+        <div class="section-header">
+            <span class="section-icon">✅</span>
+            <h2>Posiciones Cerradas</h2>
         </div>
-    {% else %}
-        <p>No hay datos.</p>
-    {% endif %}
-
-    <h2>Posiciones Abiertas (últimas 10)</h2>
-    {% if open_positions %}
-        <div class="table-container">
-            <input type="text" id="search-open" placeholder="Buscar..." class="search-input">
-            <table id="open-table" class="display">
-                <thead>
-                    <tr>{% for col in open_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-                </thead>
-                <tbody>
-                    {% for row in open_positions %}
-                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="table-section">
+            {% if closed_positions %}
+                <div class="search-container">
+                    <input type="text" id="search-closed" placeholder="Buscar en posiciones cerradas..." class="search-input">
+                </div>
+                <div class="table-container">
+                    <table id="closed-table" class="display">
+                        <thead>
+                            <tr>{% for col in closed_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                        </thead>
+                        <tbody>
+                            {% for row in closed_positions %}
+                                <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>📭 No hay posiciones cerradas para mostrar</p>
+                </div>
+            {% endif %}
         </div>
-    {% else %}
-        <p>No hay datos.</p>
-    {% endif %}
+    </section>
 
-    <h2>Órdenes Pendientes (últimas 10)</h2>
-    {% if pending_orders %}
-        <div class="table-container">
-            <input type="text" id="search-pending" placeholder="Buscar..." class="search-input">
-            <table id="pending-table" class="display">
-                <thead>
-                    <tr>{% for col in pending_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-                </thead>
-                <tbody>
-                    {% for row in pending_orders %}
-                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <section class="data-section">
+        <div class="section-header">
+            <span class="section-icon">📈</span>
+            <h2>Posiciones Abiertas</h2>
         </div>
-    {% else %}
-        <p>No hay datos.</p>
-    {% endif %}
-
-    <h2>Operaciones de Efectivo (últimas 10)</h2>
-    {% if cash_operations %}
-        <div class="table-container">
-            <input type="text" id="search-cash" placeholder="Buscar..." class="search-input">
-            <table id="cash-table" class="display">
-                <thead>
-                    <tr>{% for col in cash_columns %}<th>{{ col }}</th>{% endfor %}</tr>
-                </thead>
-                <tbody>
-                    {% for row in cash_operations %}
-                        <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="table-section">
+            {% if open_positions %}
+                <div class="search-container">
+                    <input type="text" id="search-open" placeholder="Buscar en posiciones abiertas..." class="search-input">
+                </div>
+                <div class="table-container">
+                    <table id="open-table" class="display">
+                        <thead>
+                            <tr>{% for col in open_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                        </thead>
+                        <tbody>
+                            {% for row in open_positions %}
+                                <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>📭 No hay posiciones abiertas para mostrar</p>
+                </div>
+            {% endif %}
         </div>
-    {% else %}
-        <p>No hay datos.</p>
-    {% endif %}
+    </section>
 
-    <script>
-        $(document).ready(function() {
-            // Inicializar DataTables para cada tabla
-            $('#closed-table').DataTable({
-                paging: true,
-                ordering: true,
-                searching: false // Desactivamos búsqueda global aquí, usaremos el input personalizado
-            });
-            $('#open-table').DataTable({
-                paging: true,
-                ordering: true,
-                searching: false
-            });
-            $('#pending-table').DataTable({
-                paging: true,
-                ordering: true,
-                searching: false
-            });
-            $('#cash-table').DataTable({
-                paging: true,
-                ordering: true,
-                searching: false
-            });
+    <section class="data-section">
+        <div class="section-header">
+            <span class="section-icon">⏳</span>
+            <h2>Órdenes Pendientes</h2>
+        </div>
+        <div class="table-section">
+            {% if pending_orders %}
+                <div class="search-container">
+                    <input type="text" id="search-pending" placeholder="Buscar en órdenes pendientes..." class="search-input">
+                </div>
+                <div class="table-container">
+                    <table id="pending-table" class="display">
+                        <thead>
+                            <tr>{% for col in pending_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                        </thead>
+                        <tbody>
+                            {% for row in pending_orders %}
+                                <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>📭 No hay órdenes pendientes para mostrar</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
 
-            // Buscador personalizado para cada tabla
-            $('#search-closed').on('keyup', function() {
-                $('#closed-table').DataTable().search(this.value).draw();
-            });
-            $('#search-open').on('keyup', function() {
-                $('#open-table').DataTable().search(this.value).draw();
-            });
-            $('#search-pending').on('keyup', function() {
-                $('#pending-table').DataTable().search(this.value).draw();
-            });
-            $('#search-cash').on('keyup', function() {
-                $('#cash-table').DataTable().search(this.value).draw();
-            });
+    <section class="data-section">
+        <div class="section-header">
+            <span class="section-icon">💰</span>
+            <h2>Operaciones de Efectivo</h2>
+        </div>
+        <div class="table-section">
+            {% if cash_operations %}
+                <div class="search-container">
+                    <input type="text" id="search-cash" placeholder="Buscar en operaciones de efectivo..." class="search-input">
+                </div>
+                <div class="table-container">
+                    <table id="cash-table" class="display">
+                        <thead>
+                            <tr>{% for col in cash_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                        </thead>
+                        <tbody>
+                            {% for row in cash_operations %}
+                                <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>📭 No hay operaciones de efectivo para mostrar</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Configuración común para todas las tablas
+        const tableConfig = {
+            paging: true,
+            ordering: true,
+            searching: false,
+            language: {
+                lengthMenu: "Mostrar _MENU_ registros",
+                zeroRecords: "No se encontraron resultados",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                infoEmpty: "Mostrando 0 a 0 de 0 registros",
+                infoFiltered: "(filtrado de _MAX_ registros totales)",
+                search: "Buscar:",
+                paginate: {
+                    first: "Primero",
+                    last: "Último",
+                    next: "Siguiente",
+                    previous: "Anterior"
+                }
+            },
+            responsive: true
+        };
+
+        // Inicializar DataTables para cada tabla
+        $('#closed-table').DataTable(tableConfig);
+        $('#open-table').DataTable(tableConfig);
+        $('#pending-table').DataTable(tableConfig);
+        $('#cash-table').DataTable(tableConfig);
+
+        // Buscador personalizado para cada tabla
+        $('#search-closed').on('keyup', function() {
+            $('#closed-table').DataTable().search(this.value).draw();
         });
-    </script>
+        $('#search-open').on('keyup', function() {
+            $('#open-table').DataTable().search(this.value).draw();
+        });
+        $('#search-pending').on('keyup', function() {
+            $('#pending-table').DataTable().search(this.value).draw();
+        });
+        $('#search-cash').on('keyup', function() {
+            $('#cash-table').DataTable().search(this.value).draw();
+        });
+    });
+</script>
 {% endblock %}

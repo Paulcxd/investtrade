@@ -1,0 +1,427 @@
+/* data.css - Estilos específicos para la página de datos */
+:root {
+    --primary-color: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --background-color: #f8fafc;
+    --surface-color: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --border-color: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --radius: 8px;
+    --radius-lg: 12px;
+}
+
+/* Contenedor principal */
+.data-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Header de la página */
+.data-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem 0;
+}
+
+.data-header h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+}
+
+.data-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Formulario de subida */
+.upload-section {
+    background: var(--surface-color);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    margin-bottom: 3rem;
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.upload-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.file-input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.file-input {
+    width: 100%;
+    padding: 1rem;
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius);
+    background: var(--background-color);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.file-input:hover {
+    border-color: var(--primary-color);
+    background: var(--primary-light);
+}
+
+.file-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.upload-btn {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: var(--radius);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+}
+
+.upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.upload-btn:active {
+    transform: translateY(0);
+}
+
+/* Secciones de datos */
+.data-section {
+    background: var(--surface-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.section-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.section-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.section-icon {
+    font-size: 1.5rem;
+}
+
+/* Contenedores de tabla */
+.table-section {
+    padding: 1.5rem;
+}
+
+.search-container {
+    margin-bottom: 1.5rem;
+    max-width: 300px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Estilos para DataTables personalizados */
+.dataTables_wrapper {
+    position: relative;
+}
+
+.dataTables_filter {
+    display: none; /* Ocultamos el filtro por defecto de DataTables */
+}
+
+.dataTables_length {
+    margin-bottom: 1rem;
+}
+
+.dataTables_length select {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--surface-color);
+}
+
+.dataTables_info {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-top: 1rem;
+}
+
+.dataTables_paginate {
+    margin-top: 1rem;
+}
+
+.dataTables_paginate .paginate_button {
+    padding: 0.5rem 1rem;
+    margin: 0 0.25rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--surface-color);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.dataTables_paginate .paginate_button:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.dataTables_paginate .paginate_button.current {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Tablas personalizadas */
+table.dataTable {
+    width: 100% !important;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+}
+
+table.dataTable thead th {
+    background: var(--background-color);
+    color: var(--text-primary);
+    font-weight: 600;
+    padding: 1rem;
+    border-bottom: 2px solid var(--border-color);
+    text-align: left;
+}
+
+table.dataTable tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+}
+
+table.dataTable tbody tr:hover {
+    background: var(--background-color);
+}
+
+table.dataTable tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+table.dataTable tbody tr:nth-child(even):hover {
+    background: #f0f0f0;
+}
+
+/* Estados vacíos */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-secondary);
+}
+
+.empty-state p {
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .data-header h1 {
+        font-size: 2rem;
+    }
+    
+    .section-header {
+        padding: 1.25rem 1.5rem;
+    }
+    
+    table.dataTable thead th,
+    table.dataTable tbody td {
+        padding: 0.75rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .data-container {
+        padding: 0 0.5rem;
+    }
+    
+    .data-header {
+        margin-bottom: 2rem;
+        padding: 1rem 0;
+    }
+    
+    .data-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    .data-subtitle {
+        font-size: 1rem;
+    }
+    
+    .upload-section {
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .upload-form {
+        gap: 1rem;
+    }
+    
+    .section-header {
+        padding: 1rem 1.25rem;
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+    }
+    
+    .section-header h2 {
+        font-size: 1.2rem;
+    }
+    
+    .table-section {
+        padding: 1rem;
+    }
+    
+    /* DataTables responsive */
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        font-size: 0.8rem;
+    }
+    
+    table.dataTable {
+        font-size: 0.8rem;
+    }
+    
+    table.dataTable thead th,
+    table.dataTable tbody td {
+        padding: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .data-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .upload-btn {
+        width: 100%;
+        padding: 0.875rem 1rem;
+    }
+    
+    .search-container {
+        max-width: 100%;
+    }
+    
+    .dataTables_paginate .paginate_button {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.8rem;
+    }
+}
+
+/* Scroll suave para tablas grandes */
+.table-container {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    margin: 1rem 0;
+}
+
+/* Estilos para diferentes tipos de datos */
+.profit-positive {
+    color: var(--success-color);
+    font-weight: 600;
+}
+
+.profit-negative {
+    color: var(--danger-color);
+    font-weight: 600;
+}
+
+.status-open {
+    color: var(--success-color);
+    font-weight: 600;
+}
+
+.status-closed {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.status-pending {
+    color: var(--warning-color);
+    font-weight: 600;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.data-section {
+    animation: fadeIn 0.5s ease;
+}
+
+.data-section:nth-child(2) { animation-delay: 0.1s; }
+.data-section:nth-child(3) { animation-delay: 0.2s; }
+.data-section:nth-child(4) { animation-delay: 0.3s; }
+.data-section:nth-child(5) { animation-delay: 0.4s; }
