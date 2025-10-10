@@ -150,19 +150,19 @@
                                 <input type="hidden" name="update_profit" value="1">
                             </form>
                         </td> <!-- Beneficio Neto $ (editable) -->
-                        <td>{{ '%.2f'|format(row[2] + row[4]) }}</td> <!-- Precio Actual (calculado) -->
-                        <td>{{ '%.2f'|format(row[5]) }}%</td> <!-- Beneficio Neto % -->
-                        <td class="low-10">{{ '%.2f'|format(row[6]) }}</td> <!-- Precio Venta Objetivo Bajo 10% -->
-                        <td class="low-10">{{ '%.2f'|format(row[7]) }}</td> <!-- Ganancia Objetivo Bajo 10% -->
-                        <td class="low-10">{{ '%.2f'|format(row[8]) }}%</td> <!-- Porcentaje Objetivo Bajo 10% -->
-                        <td class="high-15">{{ '%.2f'|format(row[9]) }}</td> <!-- Precio Venta Objetivo Alto 15% -->
-                        <td class="high-15">{{ '%.2f'|format(row[10]) }}</td> <!-- Ganancia Objetivo Alto 15% -->
-                        <td class="high-15">{{ '%.2f'|format(row[11]) }}%</td> <!-- Porcentaje Objetivo Alto 15% -->
-                        <td>{{ row[12] }}</td> <!-- Última Actualización -->
+                        <td>{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Actual (calculado) -->
+                        <td>{{ '%.2f'|format(row[6]) }}%</td> <!-- Beneficio Neto % -->
+                        <td class="low-10">{{ '%.2f'|format(row[7]) }}</td> <!-- Precio Venta Objetivo Bajo 10% -->
+                        <td class="low-10">{{ '%.2f'|format(row[8]) }}</td> <!-- Ganancia Objetivo Bajo 10% -->
+                        <td class="low-10">{{ '%.2f'|format(row[9]) }}%</td> <!-- Porcentaje Objetivo Bajo 10% -->
+                        <td class="high-15">{{ '%.2f'|format(row[10]) }}</td> <!-- Precio Venta Objetivo Alto 15% -->
+                        <td class="high-15">{{ '%.2f'|format(row[11]) }}</td> <!-- Ganancia Objetivo Alto 15% -->
+                        <td class="high-15">{{ '%.2f'|format(row[12]) }}%</td> <!-- Porcentaje Objetivo Alto 15% -->
+                        <td>{{ row[13] }}</td> <!-- Última Actualización -->
                         <td>
                             <form method="POST" class="sell-form">
                                 <input type="hidden" name="decision_id" value="{{ row[0] }}">
-                                <input type="hidden" name="current_price" value="{{ '%.2f'|format(row[2] + row[4]) }}">
+                                <input type="hidden" name="current_price" value="{{ '%.2f'|format(row[5]) }}">
                                 <input type="hidden" name="net_profit" value="{{ '%.2f'|format(row[4]) }}">
                                 <input type="hidden" name="sell_decision" value="1">
                                 <button type="submit">Venta</button>
