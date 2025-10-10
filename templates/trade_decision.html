@@ -183,5 +183,93 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/trade_decision.js') }}"></script>
+<script>
+// JavaScript inline como fallback - cópialo directamente aquí
+console.log('Cargando JavaScript de trade_decision...');
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM completamente cargado');
+    
+    // Configurar fecha actual como fecha de compra por defecto
+    const today = new Date().toISOString().split('T')[0];
+    const buyDateInput = document.getElementById('buy_date');
+    if (buyDateInput) {
+        buyDateInput.value = today;
+        console.log('Fecha establecida:', today);
+    }
+    
+    // Elementos del DOM
+    const symbolButtons = document.querySelectorAll('.symbol-btn');
+    const symbolInput = document.getElementById('symbol');
+    const buyPriceInput = document.getElementById('buy_price');
+    const currentPriceInput = document.getElementById('current_price');
+    const decisionForm = document.getElementById('decisionForm');
+    
+    console.log('Elementos encontrados:', {
+        symbolButtons: symbolButtons.length,
+        symbolInput: !!symbolInput,
+        buyPriceInput: !!buyPriceInput,
+        currentPriceInput: !!currentPriceInput,
+        decisionForm: !!decisionForm
+    });
+    
+    // Manejar botones de símbolos
+    symbolButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            console.log('Botón clickeado!');
+            const symbol = this.getAttribute('data-symbol');
+            console.log('Símbolo del botón:', symbol);
+            
+            if (symbolInput) {
+                symbolInput.value = symbol;
+                console.log('Campo símbolo actualizado:', symbolInput.value);
+                
+                // Remover clase activa de todos los botones
+                symbolButtons.forEach(btn => btn.classList.remove('active'));
+                // Agregar clase activa al botón clickeado
+                this.classList.add('active');
+                
+                // Dar foco al siguiente campo
+                if (buyPriceInput) {
+                    buyPriceInput.focus();
+                }
+            }
+        });
+    });
+    
+    // Auto-completar precio actual
+    if (buyPriceInput && currentPriceInput) {
+        buyPriceInput.addEventListener('input', function() {
+            if (currentPriceInput.value === '' || currentPriceInput.value === this.value) {
+                currentPriceInput.value = this.value;
+            }
+        });
+    }
+    
+    // Manejar envío del formulario
+    if (decisionForm) {
+        decisionForm.addEventListener('submit', function(e) {
+            console.log('Formulario siendo enviado...');
+            
+            if (!symbolInput.value.trim()) {
+                e.preventDefault();
+                alert('Por favor ingresa o selecciona un símbolo');
+                return;
+            }
+            
+            if (!currentPriceInput.value.trim()) {
+                currentPriceInput.value = buyPriceInput.value;
+            }
+            
+            console.log('Formulario enviado con:', {
+                symbol: symbolInput.value,
+                buy_price: buyPriceInput.value,
+                current_price: currentPriceInput.value
+            });
+        });
+    }
+    
+    console.log('Event listeners configurados correctamente');
+});
+</script>
 {% endblock %}
