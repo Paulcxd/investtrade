@@ -11,6 +11,22 @@
 
 <div class="card">
     <h2>➕ Nueva Decisión</h2>
+    
+    <!-- Símbolos recordatorio -->
+    <div class="symbols-reminder">
+        <h3>💡 Símbolos comunes:</h3>
+        <div class="symbols-list">
+            <span class="symbol-item">AMZN.US</span>
+            <span class="symbol-item">NVDA.US</span>
+            <span class="symbol-item">MSFT.US</span>
+            <span class="symbol-item">TSLA.US</span>
+            <span class="symbol-item">GOOGL.US</span>
+            <span class="symbol-item">AAPL.US</span>
+            <span class="symbol-item">NDAQ.US</span>
+            <span class="symbol-item">META.US</span>
+        </div>
+    </div>
+
     <form method="POST" class="decision-form">
         <div class="form-grid">
             <div class="form-group">
@@ -161,4 +177,30 @@
     </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// JavaScript mínimo para establecer fecha actual
+document.addEventListener('DOMContentLoaded', function() {
+    // Establecer fecha actual en el campo de fecha de compra
+    const today = new Date().toISOString().split('T')[0];
+    const buyDateInput = document.getElementById('buy_date');
+    if (buyDateInput && !buyDateInput.value) {
+        buyDateInput.value = today;
+    }
+    
+    // Auto-completar precio actual si está vacío
+    const buyPriceInput = document.getElementById('buy_price');
+    const currentPriceInput = document.getElementById('current_price');
+    
+    if (buyPriceInput && currentPriceInput) {
+        buyPriceInput.addEventListener('input', function() {
+            if (!currentPriceInput.value || currentPriceInput.value === this.value) {
+                currentPriceInput.value = this.value;
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

@@ -1,4 +1,4 @@
-/* trade_decision.css - Versión Simple */
+/* trade_decision.css - Versión Mejorada */
 :root {
     --primary-color: #2563eb;
     --primary-dark: #1d4ed8;
@@ -62,6 +62,39 @@
 
 .decision-form button:hover {
     background: var(--primary-dark);
+}
+
+/* Símbolos recordatorio */
+.symbols-reminder {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #bae6fd;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+}
+
+.symbols-reminder h3 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: #0369a1;
+    font-weight: 600;
+}
+
+.symbols-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.symbol-item {
+    background: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 /* Tablas */
@@ -189,6 +222,19 @@
 @media (max-width: 768px) {
     .decision-form {
         padding: 16px;
+    }
+    
+    .symbols-reminder {
+        padding: 12px 16px;
+    }
+    
+    .symbols-list {
+        gap: 6px;
+    }
+    
+    .symbol-item {
+        padding: 4px 10px;
+        font-size: 11px;
     }
     
     .decision-table, .history-table {
