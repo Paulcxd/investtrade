@@ -7,16 +7,13 @@ from config import db_pool
 trade_decision_bp = Blueprint('trade_decision', __name__, template_folder='../templates')
 
 def calculate_targets(buy_price, buy_date):
-    # Convertimos buy_price a float para evitar problemas con decimal.Decimal
     buy_price = float(buy_price)
     days_held = (datetime.now().date() - buy_date).days
     if days_held == 0:
         days_held = 1  # Evitar división por cero
-    # Porcentaje objetivo bajo (10%)
     pct_low = (pow(1 + 0.10, days_held / 252) - 1) * 100
     gain_low = buy_price * (pow(1 + 0.10, days_held / 252) - 1)
     sell_price_low = buy_price + gain_low
-    # Porcentaje objetivo alto (15%)
     pct_high = (pow(1 + 0.15, days_held / 252) - 1) * 100
     gain_high = buy_price * (pow(1 + 0.15, days_held / 252) - 1)
     sell_price_high = buy_price + gain_high
@@ -42,7 +39,6 @@ def trade_decision():
                     buy_price, buy_date = result
                     buy_price = float(buy_price)
                     current_profit = ((new_price - buy_price) / buy_price * 100)
-                    pct_low, gain_low, sell_price_low, pct_high, gain_high, sell_price_high = calculate_targets(buy_price, buy_date)
                     cur.execute("""
                         UPDATE trade_decisions 
                         SET current_price = %s, current_profit = %s, updated_at = CURRENT_TIMESTAMP 
@@ -50,13 +46,32 @@ def trade_decision():
                     """, (new_price, current_profit, decision_id, user_id))
                     conn.commit()
                     flash('Precio actualizado y cálculos recalculados', 'success')
+            except Exception as e:
+                flash(f'Error: {e}', 'error')
+        elif 'sell_decision' in request.form:
+            decision_id = int(request.form['decision_id'])
+            sell_price = float(request.form['sell_price'])
+            try:
+                cur.execute("""
+                    SELECT symbol, buy_price, buy_date FROM trade_decisions WHERE id = %s AND user_id = %s
+                """, (decision_id, user_id))
+                result = cur.fetchone()
+                if result:
+                    symbol, buy_price, buy_date = result
+                    sell_date = datetime.now().date()
+                    cur.execute("""
+                        INSERT INTO trade_history (symbol, buy_price, buy_date, sell_date, sell_price)
+                        VALUES (%s, %s, %s, %s, %s)
+                    """, (symbol, buy_price, buy_date, sell_date, sell_price))
+                    cur.execute("""
+                        DELETE FROM trade_decisions WHERE id = %s AND user_id = %s
+                    """, (decision_id, user_id))
+                    conn.commit()
+                    flash('Decisión vendida y registrada en historial', 'success')
                 else:
                     flash('Decisión no encontrada', 'error')
             except Exception as e:
                 flash(f'Error: {e}', 'error')
-            finally:
-                cur.close()
-                db_pool.putconn(conn)
         else:
             symbol = request.form['symbol']
             buy_price = float(request.form['buy_price'])

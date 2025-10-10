@@ -2,6 +2,43 @@
 {% block title %}Decisiones de Trading - InvestTrade{% endblock %}
 {% block head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/trade_decision.css') }}">
+    <style>
+        .decision-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        .decision-table th, .decision-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        .decision-table th {
+            background-color: #f4f4f4;
+            font-weight: bold;
+        }
+        .decision-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .decision-table tr.negative-profit {
+            background-color: #ffcccc; /* Rojo claro para beneficios negativos */
+        }
+        .low-10 {
+            background-color: #e6f3ff; /* Azul claro para Bajo 10% */
+        }
+        .high-15 {
+            background-color: #ffe6e6; /* Rosa claro para Alto 15% */
+        }
+        .sell-form {
+            display: inline;
+            margin: 0;
+        }
+        .sell-input {
+            width: 80px;
+            padding: 2px;
+        }
+    </style>
 {% endblock %}
 {% block content %}
     <h1>Decisiones de Compra y Venta</h1>
@@ -21,11 +58,16 @@
     {% if decisions %}
         <table id="decision-table" class="decision-table">
             <thead>
-                <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                <tr>
+                    {% for col in columns[:4] %}<th>{{ col }}</th>{% endfor %}
+                    <th colspan="3" class="low-10">Bajo 10%</th>
+                    <th colspan="3" class="high-15">Alto 15%</th>
+                    {% for col in columns[10:] %}<th>{{ col }}</th>{% endfor %}
+                </tr>
             </thead>
             <tbody>
                 {% for row in decisions %}
-                    <tr>
+                    <tr class="{% if row[11] < 0 %}negative-profit{% endif %}">
                         <td>{{ row[1] }}</td> <!-- Símbolo -->
                         <td>{{ '%.2f'|format(row[2]) }}</td> <!-- Precio Compra -->
                         <td>{{ row[3] }}</td> <!-- Fecha Compra -->
@@ -36,14 +78,22 @@
                                 <input type="hidden" name="update_price" value="1">
                             </form>
                         </td> <!-- Precio Actual -->
-                        <td>{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Venta Objetivo Bajo 10% -->
-                        <td>{{ '%.2f'|format(row[6]) }}</td> <!-- Ganancia Objetivo Bajo 10% -->
-                        <td>{{ '%.2f'|format(row[7]) }}%</td> <!-- Porcentaje Objetivo Bajo 10% -->
-                        <td>{{ '%.2f'|format(row[8]) }}</td> <!-- Precio Venta Objetivo Alto 15% -->
-                        <td>{{ '%.2f'|format(row[9]) }}</td> <!-- Ganancia Objetivo Alto 15% -->
-                        <td>{{ '%.2f'|format(row[10]) }}%</td> <!-- Porcentaje Objetivo Alto 15% -->
+                        <td class="low-10">{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Venta Objetivo Bajo 10% -->
+                        <td class="low-10">{{ '%.2f'|format(row[6]) }}</td> <!-- Ganancia Objetivo Bajo 10% -->
+                        <td class="low-10">{{ '%.2f'|format(row[7]) }}%</td> <!-- Porcentaje Objetivo Bajo 10% -->
+                        <td class="high-15">{{ '%.2f'|format(row[8]) }}</td> <!-- Precio Venta Objetivo Alto 15% -->
+                        <td class="high-15">{{ '%.2f'|format(row[9]) }}</td> <!-- Ganancia Objetivo Alto 15% -->
+                        <td class="high-15">{{ '%.2f'|format(row[10]) }}%</td> <!-- Porcentaje Objetivo Alto 15% -->
                         <td>{{ '%.2f'|format(row[11]) }}%</td> <!-- Beneficio Actual (%) -->
                         <td>{{ row[12] }}</td> <!-- Última Actualización -->
+                        <td>
+                            <form method="POST" class="sell-form">
+                                <input type="hidden" name="decision_id" value="{{ row[0] }}">
+                                <input type="number" name="sell_price" class="sell-input" placeholder="Precio venta" step="0.01" required>
+                                <input type="hidden" name="sell_decision" value="1">
+                                <button type="submit">Venta</button>
+                            </form>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>
