@@ -51,8 +51,8 @@ def trade_decision():
                 flash(f'Error: {e}', 'error')
         elif 'sell_decision' in request.form:
             decision_id = int(request.form['decision_id'])
-            sell_price = float(request.form['current_price'])  # Usar Precio Actual como precio de venta
-            profit = float(request.form['net_profit'])  # Usar Beneficio Neto $ como ganancia
+            sell_price = float(request.form['current_price'])  # Usar Precio Actual
+            profit = float(request.form['net_profit'])  # Usar Beneficio Neto $
             try:
                 cur.execute("""
                     SELECT symbol, buy_price, buy_date FROM trade_decisions WHERE id = %s AND user_id = %s
@@ -72,6 +72,26 @@ def trade_decision():
                     flash('Decisión vendida y registrada en historial', 'success')
                 else:
                     flash('Decisión no encontrada', 'error')
+            except Exception as e:
+                flash(f'Error: {e}', 'error')
+        elif 'delete_decision' in request.form:
+            decision_id = int(request.form['decision_id'])
+            try:
+                cur.execute("""
+                    DELETE FROM trade_decisions WHERE id = %s AND user_id = %s
+                """, (decision_id, user_id))
+                conn.commit()
+                flash('Decisión eliminada', 'success')
+            except Exception as e:
+                flash(f'Error: {e}', 'error')
+        elif 'delete_history' in request.form:
+            history_id = int(request.form['history_id'])
+            try:
+                cur.execute("""
+                    DELETE FROM trade_history WHERE id = %s
+                """, (history_id,))
+                conn.commit()
+                flash('Registro de historial eliminado', 'success')
             except Exception as e:
                 flash(f'Error: {e}', 'error')
         else:
@@ -120,7 +140,9 @@ def trade_decision():
     decisions_with_calcs = []
     for row in decisions:
         id_, symbol, buy_price, buy_date, current_price, current_profit, updated_at = row
+        net_profit = current_price - buy_price  # Calcular Beneficio Neto $ desde Precio Actual
+        current_profit_pct = current_profit  # Ya está en porcentaje
         pct_low, gain_low, sell_price_low, pct_high, gain_high, sell_price_high = calculate_targets(buy_price, buy_date)
-        decisions_with_calcs.append((id_, symbol, buy_price, buy_date, current_price, current_profit, sell_price_low, gain_low, pct_low, sell_price_high, gain_high, pct_high, updated_at))
+        decisions_with_calcs.append((id_, symbol, buy_price, buy_date, net_profit, current_price, current_profit_pct, sell_price_low, gain_low, pct_low, sell_price_high, gain_high, pct_high, updated_at))
 
     return render_template('trade_decision.html', decisions=decisions_with_calcs, columns_decisions=columns_decisions, history=history, columns_history=columns_history)

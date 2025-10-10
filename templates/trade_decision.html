@@ -27,13 +27,16 @@
         .decision-table tr.negative-profit {
             background-color: #ffcccc; /* Rojo claro para beneficios negativos */
         }
+        .decision-table tr.positive-profit {
+            background-color: #ccffcc; /* Verde claro para beneficios positivos */
+        }
         .low-10 {
             background-color: #e6f3ff; /* Azul claro para Bajo 10% */
         }
         .high-15 {
             background-color: #ffe6e6; /* Rosa claro para Alto 15% */
         }
-        .sell-form {
+        .sell-form, .delete-form {
             display: inline;
             margin: 0;
         }
@@ -136,14 +139,14 @@
             </thead>
             <tbody>
                 {% for row in decisions %}
-                    <tr class="{% if row[5] < 0 %}negative-profit{% endif %}">
+                    <tr class="{% if row[4] < 0 %}negative-profit{% elif row[4] > 0 %}positive-profit{% endif %}">
                         <td>{{ row[1] }}</td> <!-- Símbolo -->
                         <td>{{ '%.2f'|format(row[2]) }}</td> <!-- Precio Compra -->
                         <td>{{ row[3] }}</td> <!-- Fecha Compra -->
                         <td>
                             <form method="POST" style="display:inline;">
                                 <input type="hidden" name="decision_id" value="{{ row[0] }}">
-                                <input type="number" name="net_profit" value="{{ '%.2f'|format(row[4]) }}" step="0.01" onchange="this.form.submit()" style="width:100px;" readonly>
+                                <input type="number" name="net_profit" value="{{ '%.2f'|format(row[4]) }}" step="0.01" onchange="this.form.submit()" style="width:100px;">
                                 <input type="hidden" name="update_profit" value="1">
                             </form>
                         </td> <!-- Beneficio Neto $ (editable) -->
@@ -163,6 +166,11 @@
                                 <input type="hidden" name="net_profit" value="{{ '%.2f'|format(row[4]) }}">
                                 <input type="hidden" name="sell_decision" value="1">
                                 <button type="submit">Venta</button>
+                            </form>
+                            <form method="POST" class="delete-form">
+                                <input type="hidden" name="decision_id" value="{{ row[0] }}">
+                                <input type="hidden" name="delete_decision" value="1">
+                                <button type="submit" onclick="return confirm('¿Estás seguro de eliminar esta decisión?')">Borrar</button>
                             </form>
                         </td>
                     </tr>
@@ -190,6 +198,7 @@
             <thead>
                 <tr>
                     {% for col in columns_history %}<th>{{ col }}</th>{% endfor %}
+                    <th>Acción</th>
                 </tr>
             </thead>
             <tbody>
@@ -202,12 +211,19 @@
                         <td>{{ row[4] }}</td> <!-- Fecha Venta -->
                         <td>{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Venta -->
                         <td>{{ '%.2f'|format(row[6]) }}</td> <!-- Ganancia -->
+                        <td>
+                            <form method="POST" class="delete-form">
+                                <input type="hidden" name="history_id" value="{{ row[0] }}">
+                                <input type="hidden" name="delete_history" value="1">
+                                <button type="submit" onclick="return confirm('¿Estás seguro de eliminar este historial?')">Borrar</button>
+                            </form>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>
             <tfoot>
                 <tr class="pagination-row">
-                    <td colspan="7">
+                    <td colspan="8">
                         <div id="pagination-history-table" class="pagination">
                             <button id="prev-history-table">Anterior</button>
                             <span id="page-numbers-history-table"></span>
