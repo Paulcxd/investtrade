@@ -312,6 +312,7 @@
     padding: 24px;
     margin-bottom: 24px;
     border: 1px solid var(--border-color);
+    overflow: hidden; /* Esto evita que el contenido se salga */
 }
 
 .card h2 {
