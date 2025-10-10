@@ -3,22 +3,25 @@
 {% block head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/trade_decision.css') }}">
     <style>
-        .decision-table {
+        .decision-table, .history-table {
             width: 100%;
             border-collapse: collapse;
             margin: 20px 0;
-            font-size: 0.9em;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
-        .decision-table th, .decision-table td {
+        .decision-table th, .decision-table td, .history-table th, .history-table td {
             padding: 12px;
             text-align: center;
             border: 1px solid #ddd;
         }
-        .decision-table th {
-            background-color: #f4f4f4;
+        .decision-table th, .history-table th {
+            background-color: #4a90e2;
+            color: white;
             font-weight: bold;
+            text-transform: uppercase;
         }
-        .decision-table tr:nth-child(even) {
+        .decision-table tr:nth-child(even), .history-table tr:nth-child(even) {
             background-color: #f9f9f9;
         }
         .decision-table tr.negative-profit {
@@ -37,11 +40,75 @@
         .sell-input {
             width: 80px;
             padding: 2px;
+            margin-right: 5px;
+        }
+        .pagination {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .pagination button {
+            padding: 8px 12px;
+            margin: 0 5px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
         }
     </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            function paginateTable(tableId, itemsPerPage) {
+                const $table = $(tableId);
+                const $rows = $table.find('tbody tr').not('.pagination-row');
+                const totalRows = $rows.length;
+                const totalPages = Math.ceil(totalRows / itemsPerPage);
+
+                let currentPage = 1;
+
+                function updateTable() {
+                    const start = (currentPage - 1) * itemsPerPage;
+                    const end = start + itemsPerPage;
+                    $rows.hide().slice(start, end).show();
+                    $('#pagination-' + tableId.replace('#', '') + ' button').removeClass('active');
+                    $('#pagination-' + tableId.replace('#', '') + ' button[data-page="' + currentPage + '"]').addClass('active');
+                }
+
+                for (let i = 1; i <= totalPages; i++) {
+                    $('<button>').text(i).attr('data-page', i).click(function() {
+                        currentPage = parseInt($(this).attr('data-page'));
+                        updateTable();
+                    }).appendTo('#pagination-' + tableId.replace('#', ''));
+                }
+
+                $('#prev-' + tableId.replace('#', '')).click(function() {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        updateTable();
+                    }
+                });
+
+                $('#next-' + tableId.replace('#', '')).click(function() {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        updateTable();
+                    }
+                });
+
+                updateTable();
+            }
+
+            paginateTable('#decision-table', 10);
+            paginateTable('#history-table', 10);
+        });
+    </script>
 {% endblock %}
 {% block content %}
-    <h1>Decisiones de Compra y Venta</h1>
+    <h1>Decisiones de Trading - InvestTrade</h1>
     <form method="POST" class="decision-form">
         <label for="symbol">Símbolo:</label>
         <input type="text" name="symbol" required>
@@ -59,10 +126,11 @@
         <table id="decision-table" class="decision-table">
             <thead>
                 <tr>
-                    {% for col in columns[:4] %}<th>{{ col }}</th>{% endfor %}
+                    {% for col in columns_decisions[:4] %}<th>{{ col }}</th>{% endfor %}
                     <th colspan="3" class="low-10">Bajo 10%</th>
                     <th colspan="3" class="high-15">Alto 15%</th>
-                    {% for col in columns[10:] %}<th>{{ col }}</th>{% endfor %}
+                    {% for col in columns_decisions[10:] %}<th>{{ col }}</th>{% endfor %}
+                    <th>Acción</th>
                 </tr>
             </thead>
             <tbody>
@@ -90,6 +158,7 @@
                             <form method="POST" class="sell-form">
                                 <input type="hidden" name="decision_id" value="{{ row[0] }}">
                                 <input type="number" name="sell_price" class="sell-input" placeholder="Precio venta" step="0.01" required>
+                                <input type="number" name="profit" class="sell-input" placeholder="Ganancia" step="0.01">
                                 <input type="hidden" name="sell_decision" value="1">
                                 <button type="submit">Venta</button>
                             </form>
@@ -97,8 +166,56 @@
                     </tr>
                 {% endfor %}
             </tbody>
+            <tfoot>
+                <tr class="pagination-row">
+                    <td colspan="13">
+                        <div id="pagination-decision-table" class="pagination">
+                            <button id="prev-decision-table">Anterior</button>
+                            <span id="page-numbers-decision-table"></span>
+                            <button id="next-decision-table">Siguiente</button>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
     {% else %}
-        <p>No hay datos.</p>
+        <p>No hay decisiones activas.</p>
+    {% endif %}
+
+    <h2>Historial de Ventas</h2>
+    {% if history %}
+        <table id="history-table" class="history-table">
+            <thead>
+                <tr>
+                    {% for col in columns_history %}<th>{{ col }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in history %}
+                    <tr>
+                        <td>{{ row[0] }}</td> <!-- ID -->
+                        <td>{{ row[1] }}</td> <!-- Símbolo -->
+                        <td>{{ '%.2f'|format(row[2]) }}</td> <!-- Precio Compra -->
+                        <td>{{ row[3] }}</td> <!-- Fecha Compra -->
+                        <td>{{ row[4] }}</td> <!-- Fecha Venta -->
+                        <td>{{ '%.2f'|format(row[5]) }}</td> <!-- Precio Venta -->
+                        <td>{{ '%.2f'|format(row[6]) }}</td> <!-- Ganancia -->
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="pagination-row">
+                    <td colspan="7">
+                        <div id="pagination-history-table" class="pagination">
+                            <button id="prev-history-table">Anterior</button>
+                            <span id="page-numbers-history-table"></span>
+                            <button id="next-history-table">Siguiente</button>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    {% else %}
+        <p>No hay historial de ventas.</p>
     {% endif %}
 {% endblock %}

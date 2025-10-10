@@ -51,6 +51,7 @@ def trade_decision():
         elif 'sell_decision' in request.form:
             decision_id = int(request.form['decision_id'])
             sell_price = float(request.form['sell_price'])
+            profit = float(request.form.get('profit', sell_price - float(request.form['sell_price'])))  # Permitir manual o calcular
             try:
                 cur.execute("""
                     SELECT symbol, buy_price, buy_date FROM trade_decisions WHERE id = %s AND user_id = %s
@@ -60,9 +61,9 @@ def trade_decision():
                     symbol, buy_price, buy_date = result
                     sell_date = datetime.now().date()
                     cur.execute("""
-                        INSERT INTO trade_history (symbol, buy_price, buy_date, sell_date, sell_price)
-                        VALUES (%s, %s, %s, %s, %s)
-                    """, (symbol, buy_price, buy_date, sell_date, sell_price))
+                        INSERT INTO trade_history (symbol, buy_price, buy_date, sell_date, sell_price, profit)
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                    """, (symbol, buy_price, buy_date, sell_date, sell_price, profit))
                     cur.execute("""
                         DELETE FROM trade_decisions WHERE id = %s AND user_id = %s
                     """, (decision_id, user_id))
@@ -100,11 +101,16 @@ def trade_decision():
     try:
         cur.execute("SELECT id, symbol, buy_price, buy_date, current_price, current_profit, TO_CHAR(updated_at, 'YYYY-MM-DD HH24:MI:SS') AS updated_at FROM trade_decisions WHERE user_id = %s ORDER BY updated_at DESC LIMIT 10", (user_id,))
         decisions = cur.fetchall()
-        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Ganancia Objetivo Bajo 10%', 'Porcentaje Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Ganancia Objetivo Alto 15%', 'Porcentaje Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
+        cur.execute("SELECT id, symbol, buy_price, buy_date, sell_date, sell_price, profit FROM trade_history ORDER BY sell_date DESC LIMIT 50")
+        history = cur.fetchall()
+        columns_decisions = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Ganancia Objetivo Bajo 10%', 'Porcentaje Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Ganancia Objetivo Alto 15%', 'Porcentaje Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
+        columns_history = ['ID', 'Símbolo', 'Precio Compra', 'Fecha Compra', 'Fecha Venta', 'Precio Venta', 'Ganancia']
     except Exception as e:
         flash(f'Error al cargar datos: {e}', 'error')
         decisions = []
-        columns = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Ganancia Objetivo Bajo 10%', 'Porcentaje Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Ganancia Objetivo Alto 15%', 'Porcentaje Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
+        history = []
+        columns_decisions = ['Símbolo', 'Precio Compra', 'Fecha Compra', 'Precio Actual', 'Precio Venta Objetivo Bajo 10%', 'Ganancia Objetivo Bajo 10%', 'Porcentaje Objetivo Bajo 10%', 'Precio Venta Objetivo Alto 15%', 'Ganancia Objetivo Alto 15%', 'Porcentaje Objetivo Alto 15%', 'Beneficio Actual (%)', 'Última Actualización']
+        columns_history = ['ID', 'Símbolo', 'Precio Compra', 'Fecha Compra', 'Fecha Venta', 'Precio Venta', 'Ganancia']
     finally:
         cur.close()
         db_pool.putconn(conn)
@@ -116,4 +122,4 @@ def trade_decision():
         pct_low, gain_low, sell_price_low, pct_high, gain_high, sell_price_high = calculate_targets(buy_price, buy_date)
         decisions_with_calcs.append((id_, symbol, buy_price, buy_date, current_price, sell_price_low, gain_low, pct_low, sell_price_high, gain_high, pct_high, current_profit, updated_at))
 
-    return render_template('trade_decision.html', decisions=decisions_with_calcs, columns=columns)
+    return render_template('trade_decision.html', decisions=decisions_with_calcs, columns_decisions=columns_decisions, history=history, columns_history=columns_history)
