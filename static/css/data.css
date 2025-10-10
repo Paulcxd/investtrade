@@ -32,7 +32,7 @@
 
 .data-header h1 {
     font-size: 2.5rem;
-    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    background: linear-gradient(135deg, var(--surface-color), var(--primary-dark));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -41,7 +41,7 @@
 
 .data-subtitle {
     font-size: 1.2rem;
-    color: var(--text-secondary);
+    color: var(--surface-color);
     max-width: 600px;
     margin: 0 auto;
 }
