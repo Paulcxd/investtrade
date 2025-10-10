@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 data_bp = Blueprint('data', __name__, template_folder='../templates', static_folder='../static')
 
 def excel_to_datetime(serial):
-    if pd.isna(serial) or serial is None:
+    if pd.isna(serial) or serial is None or pd.isnat(serial):
         return None
     if isinstance(serial, (datetime, pd.Timestamp)):
         return serial
@@ -80,7 +80,7 @@ def data():
 
                         cur.execute("SELECT MAX(close_time) FROM closed_positions WHERE user_id = %s", (user_id,))
                         max_close_time = cur.fetchone()[0] or datetime.min.replace(tzinfo=None)
-                        df_closed = df_closed[df_closed['Close time'] > max_close_time]
+                        df_closed = df_closed[df_closed['Close time'].notna() & (df_closed['Close time'] > max_close_time)]
 
                         for _, row in df_closed.iterrows():
                             if row['Open time'] is None or row['Close time'] is None:
@@ -113,6 +113,8 @@ def data():
                     if 'Position' in df_open.columns:
                         df_open = df_open.dropna(subset=['Position'])
                         df_open['Open time'] = df_open['Open time'].apply(excel_to_datetime)
+
+                        df_open = df_open[df_open['Open time'].notna()]  # Filtrar filas con NaT o None en Open time
 
                         for _, row in df_open.iterrows():
                             if row['Open time'] is None:
@@ -150,6 +152,8 @@ def data():
                         df_pending = df_pending.dropna(subset=['ID'])
                         df_pending['Open time'] = df_pending['Open time'].apply(excel_to_datetime)
 
+                        df_pending = df_pending[df_pending['Open time'].notna()]  # Filtrar filas con NaT o None en Open time
+
                         for _, row in df_pending.iterrows():
                             if row['Open time'] is None:
                                 logger.warning(f"Ignorando fila con open_time None en órdenes pendientes: {row}")
@@ -185,7 +189,7 @@ def data():
 
                         cur.execute("SELECT MAX(time) FROM cash_operations WHERE user_id = %s", (user_id,))
                         max_time = cur.fetchone()[0] or datetime.min.replace(tzinfo=None)
-                        df_cash = df_cash[df_cash['Time'] > max_time]
+                        df_cash = df_cash[df_cash['Time'].notna() & (df_cash['Time'] > max_time)]
 
                         for _, row in df_cash.iterrows():
                             if row['Time'] is None:
