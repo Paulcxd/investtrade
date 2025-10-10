@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from config import db_pool
 from blueprints.home import home_bp
 from blueprints.data import data_bp
+from blueprints.trade_decision import trade_decision_bp
 
 # Cargar variables de entorno
 load_dotenv()
@@ -47,6 +48,7 @@ def load_user(user_id):
 # Registrar Blueprints
 app.register_blueprint(home_bp)
 app.register_blueprint(data_bp)
+app.register_blueprint(trade_decision_bp)
 
 @app.route('/')
 def index():

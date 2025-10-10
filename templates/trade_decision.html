@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Decisiones de Trading - InvestTrade{% endblock %}
+{% block content %}
+    <h1>Decisiones de Compra y Venta</h1>
+    <form method="POST">
+        <label for="symbol">Símbolo:</label>
+        <input type="text" name="symbol" required>
+        <label for="buy_price">Precio de compra:</label>
+        <input type="number" name="buy_price" step="0.01" required>
+        <label for="buy_date">Fecha de compra (YYYY-MM-DD):</label>
+        <input type="date" name="buy_date" required>
+        <label for="current_price">Precio actual:</label>
+        <input type="number" name="current_price" step="0.01" required>
+        <label for="current_profit">Beneficio actual (%):</label>
+        <input type="number" name="current_profit" step="0.01" required>
+        <button type="submit">Calcular sugerencia</button>
+    </form>
+
+    <h2>Tus Decisiones (últimas 10)</h2>
+    {% if decisions %}
+        <table>
+            <thead>
+                <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in decisions %}
+                    <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay datos.</p>
+    {% endif %}
+{% endblock %}
