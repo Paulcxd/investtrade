@@ -1,181 +1,187 @@
 {% extends 'base.html' %}
 {% block title %}Decisiones de Trading - InvestTrade{% endblock %}
 {% block head %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/trade_decision.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trade_decision.css') }}">
 {% endblock %}
 {% block content %}
-    <div class="page-header">
-        <h1>📈 Decisiones de Trading</h1>
-        <p class="subtitle">Gestiona tus inversiones y sigue tu rendimiento</p>
-    </div>
-    
-    <div class="card">
-        <h2>➕ Nueva Decisión</h2>
-        <form method="POST" class="decision-form" id="decisionForm">
-            <div class="symbol-buttons">
-                <h3>Selecciona un símbolo:</h3>
-                <div class="symbol-grid">
-                    <button type="button" class="symbol-btn" data-symbol="AMZN.US">AMZN.US</button>
-                    <button type="button" class="symbol-btn" data-symbol="NVDA.US">NVDA.US</button>
-                    <button type="button" class="symbol-btn" data-symbol="MSFT.US">MSFT.US</button>
-                    <button type="button" class="symbol-btn" data-symbol="TSLA.US">TSLA.US</button>
-                    <button type="button" class="symbol-btn" data-symbol="GOOGL.US">GOOGL.US</button>
-                    <button type="button" class="symbol-btn" data-symbol="AAPL.US">AAPL.US</button>
-                    <button type="button" class="symbol-btn" data-symbol="NDAQ.US">NDAQ.US</button>
-                    <button type="button" class="symbol-btn" data-symbol="META.US">META.US</button>
-                </div>
-            </div>
-            
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="symbol">Símbolo</label>
-                    <input type="text" name="symbol" id="symbol" placeholder="Ej: AAPL.US" required readonly>
-                </div>
-                <div class="form-group">
-                    <label for="buy_price">Precio de Compra ($)</label>
-                    <input type="number" name="buy_price" id="buy_price" step="0.01" placeholder="0.00" required>
-                </div>
-                <div class="form-group">
-                    <label for="buy_date">Fecha de Compra</label>
-                    <input type="date" name="buy_date" id="buy_date" required>
-                </div>
-                <div class="form-group">
-                    <label for="current_price">Precio Actual ($) <small>(opcional - por defecto será igual al precio de compra)</small></label>
-                    <input type="number" name="current_price" id="current_price" step="0.01" placeholder="Mismo que precio de compra">
-                </div>
-            </div>
-            <button type="submit" class="btn-primary">➕ Agregar Decisión</button>
-        </form>
-    </div>
+<div class="page-header">
+    <h1>📈 Decisiones de Trading</h1>
+    <p class="subtitle">Gestiona tus inversiones y sigue tu rendimiento</p>
+</div>
 
-    <!-- El resto del contenido permanece igual -->
-    <div class="card">
-        <h2>📊 Decisiones Activas</h2>
-        {% if decisions %}
-            <div class="table-container">
-                <table id="decision-table" class="decision-table">
-                    <thead>
-                        <tr>
-                            <th>Símbolo</th>
-                            <th>Precio Compra</th>
-                            <th>Fecha Compra</th>
-                            <th>Beneficio Actual ($)</th>
-                            <th>Precio Actual</th>
-                            <th>Beneficio Actual (%)</th>
-                            <th class="low-10">Objetivo 10%</th>
-                            <th>Precio Obj. 10%</th>
-                            <th>Ganancia Obj. 10%</th>
-                            <th class="high-15">Objetivo 15%</th>
-                            <th>Precio Obj. 15%</th>
-                            <th>Ganancia Obj. 15%</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in decisions %}
-                            <tr class="{% if row[4] < 0 %}negative-profit{% elif row[4] > 0 %}positive-profit{% endif %}">
-                                <td><strong>{{ row[1] }}</strong></td>
-                                <td>${{ '%.2f'|format(row[2]) }}</td>
-                                <td>{{ row[3] }}</td>
-                                <td>
-                                    <form method="POST" style="display:inline;">
-                                        <input type="hidden" name="decision_id" value="{{ row[0] }}">
-                                        <input type="number" name="net_profit" value="{{ '%.2f'|format(row[4]) }}" step="0.01" 
-                                               onchange="this.form.submit()" class="sell-input" title="Editar beneficio neto">
-                                        <input type="hidden" name="update_profit" value="1">
-                                    </form>
-                                </td>
-                                <td>${{ '%.2f'|format(row[5]) }}</td>
-                                <td class="{% if row[6] > 0 %}positive-number{% elif row[6] < 0 %}negative-number{% else %}neutral-number{% endif %}">
-                                    {{ '%.2f'|format(row[6]) }}%
-                                </td>
-                                <td class="low-10">
-                                    <span class="percent-badge low">{{ '%.2f'|format(row[9]) }}%</span>
-                                </td>
-                                <td>${{ '%.2f'|format(row[7]) }}</td>
-                                <td>${{ '%.2f'|format(row[8]) }}</td>
-                                <td class="high-15">
-                                    <span class="percent-badge high">{{ '%.2f'|format(row[12]) }}%</span>
-                                </td>
-                                <td>${{ '%.2f'|format(row[10]) }}</td>
-                                <td>${{ '%.2f'|format(row[11]) }}</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <form method="POST" class="sell-form">
-                                            <input type="hidden" name="decision_id" value="{{ row[0] }}">
-                                            <input type="hidden" name="current_price" value="{{ '%.2f'|format(row[5]) }}">
-                                            <input type="hidden" name="net_profit" value="{{ '%.2f'|format(row[4]) }}">
-                                            <input type="hidden" name="sell_decision" value="1">
-                                            <button type="submit" title="Registrar venta">💰</button>
-                                        </form>
-                                        <form method="POST" class="delete-form">
-                                            <input type="hidden" name="decision_id" value="{{ row[0] }}">
-                                            <input type="hidden" name="delete_decision" value="1">
-                                            <button type="submit" onclick="return confirm('¿Eliminar esta decisión?')" title="Eliminar">🗑️</button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+<div class="card">
+    <h2>➕ Nueva Decisión</h2>
+    <form method="POST" class="decision-form" id="decisionForm">
+        <div class="symbol-buttons">
+            <h3>Selecciona un símbolo o ingresa manualmente:</h3>
+            <div class="symbol-grid">
+                <button type="button" class="symbol-btn" data-symbol="AAPL.US">AAPL.US</button>
+                <button type="button" class="symbol-btn" data-symbol="AMZN.US">AMZN.US</button>
+                <button type="button" class="symbol-btn" data-symbol="GOOGL.US">GOOGL.US</button>
+                <button type="button" class="symbol-btn" data-symbol="META.US">META.US</button>
+                <button type="button" class="symbol-btn" data-symbol="MSFT.US">MSFT.US</button>
+                <button type="button" class="symbol-btn" data-symbol="NDAQ.US">NDAQ.US</button>
+                <button type="button" class="symbol-btn" data-symbol="NVDA.US">NVDA.US</button>
+                <button type="button" class="symbol-btn" data-symbol="TSLA.US">TSLA.US</button>
             </div>
-        {% else %}
-            <div class="empty-state">
-                <p>📝 No hay decisiones activas. ¡Agrega tu primera decisión!</p>
-            </div>
-        {% endif %}
-    </div>
+        </div>
 
-    <div class="card">
-        <h2>📋 Historial de Ventas</h2>
-        {% if history %}
-            <div class="table-container">
-                <table id="history-table" class="history-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Símbolo</th>
-                            <th>Precio Compra</th>
-                            <th>Fecha Compra</th>
-                            <th>Fecha Venta</th>
-                            <th>Precio Venta</th>
-                            <th>Ganancia</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in history %}
-                            <tr>
-                                <td>{{ row[0] }}</td>
-                                <td><strong>{{ row[1] }}</strong></td>
-                                <td>${{ '%.2f'|format(row[2]) }}</td>
-                                <td>{{ row[3] }}</td>
-                                <td>{{ row[4] }}</td>
-                                <td>${{ '%.2f'|format(row[5]) }}</td>
-                                <td class="{% if row[6] > 0 %}positive-number{% elif row[6] < 0 %}negative-number{% else %}neutral-number{% endif %}">
-                                    ${{ '%.2f'|format(row[6]) }}
-                                </td>
-                                <td>
-                                    <form method="POST" class="delete-form">
-                                        <input type="hidden" name="history_id" value="{{ row[0] }}">
-                                        <input type="hidden" name="delete_history" value="1">
-                                        <button type="submit" onclick="return confirm('¿Eliminar este historial?')" title="Eliminar">🗑️</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="symbol">Símbolo</label>
+                <input type="text" name="symbol" id="symbol" placeholder="Ej: AAPL.US" required>
             </div>
-        {% else %}
-            <div class="empty-state">
-                <p>📊 Aún no hay ventas registradas en el historial.</p>
+            <div class="form-group">
+                <label for="buy_price">Precio de Compra ($)</label>
+                <input type="number" name="buy_price" id="buy_price" step="0.01" placeholder="0.00" required>
             </div>
-        {% endif %}
+            <div class="form-group">
+                <label for="buy_date">Fecha de Compra</label>
+                <input type="date" name="buy_date" id="buy_date" required>
+            </div>
+            <div class="form-group">
+                <label for="current_price">Precio Actual ($) <small>(opcional - por defecto será igual al precio de
+                        compra)</small></label>
+                <input type="number" name="current_price" id="current_price" step="0.01"
+                    placeholder="Mismo que precio de compra">
+            </div>
+        </div>
+        <button type="submit" class="btn-primary">➕ Agregar Decisión</button>
+    </form>
+</div>
+
+<!-- El resto del contenido permanece igual -->
+<div class="card">
+    <h2>📊 Decisiones Activas</h2>
+    {% if decisions %}
+    <div class="table-container">
+        <table id="decision-table" class="decision-table">
+            <thead>
+                <tr>
+                    <th>Símbolo</th>
+                    <th>Precio Compra</th>
+                    <th>Fecha Compra</th>
+                    <th>Beneficio Actual ($)</th>
+                    <th>Precio Actual</th>
+                    <th>Beneficio Actual (%)</th>
+                    <th class="low-10">Objetivo 10%</th>
+                    <th>Precio Obj. 10%</th>
+                    <th>Ganancia Obj. 10%</th>
+                    <th class="high-15">Objetivo 15%</th>
+                    <th>Precio Obj. 15%</th>
+                    <th>Ganancia Obj. 15%</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in decisions %}
+                <tr class="{% if row[4] < 0 %}negative-profit{% elif row[4] > 0 %}positive-profit{% endif %}">
+                    <td><strong>{{ row[1] }}</strong></td>
+                    <td>${{ '%.2f'|format(row[2]) }}</td>
+                    <td>{{ row[3] }}</td>
+                    <td>
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="decision_id" value="{{ row[0] }}">
+                            <input type="number" name="net_profit" value="{{ '%.2f'|format(row[4]) }}" step="0.01"
+                                onchange="this.form.submit()" class="sell-input" title="Editar beneficio neto">
+                            <input type="hidden" name="update_profit" value="1">
+                        </form>
+                    </td>
+                    <td>${{ '%.2f'|format(row[5]) }}</td>
+                    <td
+                        class="{% if row[6] > 0 %}positive-number{% elif row[6] < 0 %}negative-number{% else %}neutral-number{% endif %}">
+                        {{ '%.2f'|format(row[6]) }}%
+                    </td>
+                    <td class="low-10">
+                        <span class="percent-badge low">{{ '%.2f'|format(row[9]) }}%</span>
+                    </td>
+                    <td>${{ '%.2f'|format(row[7]) }}</td>
+                    <td>${{ '%.2f'|format(row[8]) }}</td>
+                    <td class="high-15">
+                        <span class="percent-badge high">{{ '%.2f'|format(row[12]) }}%</span>
+                    </td>
+                    <td>${{ '%.2f'|format(row[10]) }}</td>
+                    <td>${{ '%.2f'|format(row[11]) }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <form method="POST" class="sell-form">
+                                <input type="hidden" name="decision_id" value="{{ row[0] }}">
+                                <input type="hidden" name="current_price" value="{{ '%.2f'|format(row[5]) }}">
+                                <input type="hidden" name="net_profit" value="{{ '%.2f'|format(row[4]) }}">
+                                <input type="hidden" name="sell_decision" value="1">
+                                <button type="submit" title="Registrar venta">💰</button>
+                            </form>
+                            <form method="POST" class="delete-form">
+                                <input type="hidden" name="decision_id" value="{{ row[0] }}">
+                                <input type="hidden" name="delete_decision" value="1">
+                                <button type="submit" onclick="return confirm('¿Eliminar esta decisión?')"
+                                    title="Eliminar">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
+    {% else %}
+    <div class="empty-state">
+        <p>📝 No hay decisiones activas. ¡Agrega tu primera decisión!</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>📋 Historial de Ventas</h2>
+    {% if history %}
+    <div class="table-container">
+        <table id="history-table" class="history-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Símbolo</th>
+                    <th>Precio Compra</th>
+                    <th>Fecha Compra</th>
+                    <th>Fecha Venta</th>
+                    <th>Precio Venta</th>
+                    <th>Ganancia</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in history %}
+                <tr>
+                    <td>{{ row[0] }}</td>
+                    <td><strong>{{ row[1] }}</strong></td>
+                    <td>${{ '%.2f'|format(row[2]) }}</td>
+                    <td>{{ row[3] }}</td>
+                    <td>{{ row[4] }}</td>
+                    <td>${{ '%.2f'|format(row[5]) }}</td>
+                    <td
+                        class="{% if row[6] > 0 %}positive-number{% elif row[6] < 0 %}negative-number{% else %}neutral-number{% endif %}">
+                        ${{ '%.2f'|format(row[6]) }}
+                    </td>
+                    <td>
+                        <form method="POST" class="delete-form">
+                            <input type="hidden" name="history_id" value="{{ row[0] }}">
+                            <input type="hidden" name="delete_history" value="1">
+                            <button type="submit" onclick="return confirm('¿Eliminar este historial?')"
+                                title="Eliminar">🗑️</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>📊 Aún no hay ventas registradas en el historial.</p>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}
 
 {% block scripts %}
-    <script src="{{ url_for('static', filename='js/trade_decision.js') }}"></script>
+<script src="{{ url_for('static', filename='js/trade_decision.js') }}"></script>
 {% endblock %}
