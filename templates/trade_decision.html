@@ -39,7 +39,7 @@
             </div>
             <div class="form-group">
                 <label for="buy_date">Fecha de Compra</label>
-                <input type="date" name="buy_date" id="buy_date" required>
+                <input type="date" name="buy_date" id="buy_date" value="{{ current_date }}" required>
             </div>
             <div class="form-group">
                 <label for="current_price">Precio Actual ($) <small>(opcional - por defecto será igual al precio de compra)</small></label>
@@ -180,27 +180,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-// JavaScript mínimo para establecer fecha actual
-document.addEventListener('DOMContentLoaded', function() {
-    // Establecer fecha actual en el campo de fecha de compra
-    const today = new Date().toISOString().split('T')[0];
-    const buyDateInput = document.getElementById('buy_date');
-    if (buyDateInput && !buyDateInput.value) {
-        buyDateInput.value = today;
-    }
-    
-    // Auto-completar precio actual si está vacío
-    const buyPriceInput = document.getElementById('buy_price');
-    const currentPriceInput = document.getElementById('current_price');
-    
-    if (buyPriceInput && currentPriceInput) {
-        buyPriceInput.addEventListener('input', function() {
-            if (!currentPriceInput.value || currentPriceInput.value === this.value) {
-                currentPriceInput.value = this.value;
-            }
-        });
-    }
-});
-</script>
+
 {% endblock %}

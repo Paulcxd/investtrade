@@ -26,6 +26,9 @@ def trade_decision():
     conn = db_pool.getconn()
     cur = conn.cursor()
 
+    # Obtener fecha actual para el formulario
+    current_date = datetime.now().strftime('%Y-%m-%d')
+
     if request.method == 'POST':
         if 'update_profit' in request.form:
             decision_id = int(request.form['decision_id'])
@@ -147,4 +150,7 @@ def trade_decision():
         pct_low, gain_low, sell_price_low, pct_high, gain_high, sell_price_high = calculate_targets(buy_price, buy_date)
         decisions_with_calcs.append((id_, symbol, buy_price, buy_date, net_profit, current_price, current_profit_pct, sell_price_low, gain_low, pct_low, sell_price_high, gain_high, pct_high, updated_at))
 
-    return render_template('trade_decision.html', decisions=decisions_with_calcs, history=history)
+    return render_template('trade_decision.html', 
+                         decisions=decisions_with_calcs, 
+                         history=history,
+                         current_date=current_date)  # Pasar fecha actual al template
