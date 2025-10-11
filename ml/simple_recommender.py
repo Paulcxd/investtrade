@@ -1,26 +1,81 @@
-# ml/simple_recommender.py (fallback)
+# ml/simple_recommender.py
 import pandas as pd
 import numpy as np
+from data_sources.database_manager import DatabaseManager
 
-class SimpleRecommender:
-    def get_recommendation(self, symbol, data):
-        """Recomendación simple basada en RSI manual"""
-        if data is None or len(data) < 20:
-            return {"signal": "NO_DATA", "confidence": 0}
+class SimpleTradingRecommender:
+    def __init__(self):
+        self.db_manager = DatabaseManager()
+    
+    def get_recommendation(self, symbol, lookback_days=100):
+        """Recomendación simple basada en indicadores técnicos básicos"""
+        data = self.db_manager.get_market_data(symbol, limit=lookback_days)
         
-        # Calcular RSI manualmente
-        prices = data['close']
+        if data is None or len(data) < 30:
+            return {
+                "symbol": symbol,
+                "signal": "NO_DATA",
+                "confidence": 0,
+                "reason": "Datos insuficientes",
+                "method": "SIMPLE"
+            }
+        
+        # Asegurar que los datos son float
+        prices = pd.to_numeric(data['close'], errors='coerce').dropna()
+        
+        if len(prices) < 20:
+            return {
+                "symbol": symbol,
+                "signal": "NO_DATA", 
+                "confidence": 0,
+                "reason": "No hay suficientes precios válidos",
+                "method": "SIMPLE"
+            }
+        
+        # Calcular RSI
         delta = prices.diff()
         gain = (delta.where(delta > 0, 0)).rolling(window=14).mean()
         loss = (-delta.where(delta < 0, 0)).rolling(window=14).mean()
         rs = gain / loss
         rsi = 100 - (100 / (1 + rs))
         
-        current_rsi = rsi.iloc[-1]
+        # Calcular SMA
+        sma_20 = prices.rolling(20).mean()
         
-        if current_rsi < 30:
-            return {"signal": "BUY", "confidence": 0.7, "reason": f"RSI {current_rsi:.1f} - Sobrevendido"}
-        elif current_rsi > 70:
-            return {"signal": "SELL", "confidence": 0.7, "reason": f"RSI {current_rsi:.1f} - Sobrecomprado"}
+        # Valores actuales
+        current_rsi = rsi.iloc[-1] if not rsi.empty and not pd.isna(rsi.iloc[-1]) else 50
+        current_price = prices.iloc[-1] if not prices.empty else 0
+        current_sma_20 = sma_20.iloc[-1] if not sma_20.empty and not pd.isna(sma_20.iloc[-1]) else current_price
+        
+        # Lógica de trading simple
+        if current_rsi < 30 and current_price < current_sma_20:
+            signal = "BUY"
+            confidence = 0.75
+            reason = f"RSI {current_rsi:.1f} (sobreventa) + Precio bajo SMA20"
+        elif current_rsi > 70 and current_price > current_sma_20:
+            signal = "SELL"
+            confidence = 0.75
+            reason = f"RSI {current_rsi:.1f} (sobrecompra) + Precio sobre SMA20"
+        elif current_rsi < 35:
+            signal = "BUY"
+            confidence = 0.65
+            reason = f"RSI {current_rsi:.1f} (cercano a sobreventa)"
+        elif current_rsi > 65:
+            signal = "SELL" 
+            confidence = 0.65
+            reason = f"RSI {current_rsi:.1f} (cercano a sobrecompra)"
         else:
-            return {"signal": "HOLD", "confidence": 0.5, "reason": f"RSI {current_rsi:.1f} - Neutral"}
+            signal = "HOLD"
+            confidence = 0.6
+            reason = f"RSI {current_rsi:.1f} (zona neutral)"
+        
+        return {
+            "symbol": symbol,
+            "signal": signal,
+            "confidence": confidence,
+            "reason": reason,
+            "current_price": float(current_price),
+            "rsi": float(current_rsi),
+            "sma_20": float(current_sma_20),
+            "method": "SIMPLE"
+        }
