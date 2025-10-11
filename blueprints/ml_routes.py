@@ -28,7 +28,8 @@ def recommendations():
         
         # Generar recomendaciones para los primeros 5 símbolos con [:5] 
         # o con símbolos específicos: selected_symbols = ['AAPL', 'TSLA', 'BTC-USD', 'NVDA']
-        for symbol in symbols: 
+        selected_symbols = ['AAPL', 'TSLA', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'QQQ',]
+        for symbol in selected_symbols: 
             try:
                 rec = recommender.get_recommendation(symbol)
                 recommendations_list.append(rec)
