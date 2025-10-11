@@ -15,7 +15,7 @@ class DatabaseManager:
         ]
     
     def get_market_data(self, symbol, start_date=None, end_date=None, limit=1000):
-        """Obtiene datos de mercado desde la base de datos"""
+        """Obtiene datos de mercado desde la base de datos y convierte tipos"""
         conn = db_pool.getconn()
         try:
             with conn.cursor() as cur:
@@ -43,8 +43,15 @@ class DatabaseManager:
                 if not data:
                     return None
                 
+                # Convertir a DataFrame y asegurar tipos float
                 df = pd.DataFrame(data, columns=['symbol', 'date', 'open', 'high', 'low', 'close', 'volume'])
                 df.set_index('date', inplace=True)
+                
+                # CONVERTIR a float explícitamente
+                numeric_columns = ['open', 'high', 'low', 'close', 'volume']
+                for col in numeric_columns:
+                    df[col] = pd.to_numeric(df[col], errors='coerce')
+                
                 return df
                 
         except Exception as e:
@@ -128,3 +135,5 @@ class DatabaseManager:
             return None
         finally:
             db_pool.putconn(conn)
+    
+    
