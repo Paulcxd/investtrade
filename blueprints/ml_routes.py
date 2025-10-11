@@ -79,9 +79,8 @@ def run_backtest():
         if historical_data is None or len(historical_data) < 100:
             return jsonify({'error': 'No hay suficientes datos para el símbolo seleccionado'}), 400
         
-        # Por ahora usamos una estrategia simple
-        # En una implementación completa, importaríamos las estrategias reales
-        results = self._run_simple_backtest(historical_data, initial_capital)
+        # Ejecutar backtest simple
+        results = _run_simple_backtest(historical_data, initial_capital)
         
         return jsonify(results)
         
@@ -100,13 +99,16 @@ def update_market_data():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-def _run_simple_backtest(self, data, initial_capital):
+def _run_simple_backtest(data, initial_capital):
     """Backtest simple para demo"""
     # Esta es una implementación simplificada
     capital = initial_capital
     position = 0
     trades = []
     portfolio_values = [initial_capital]
+    
+    # Usar solo los últimos 200 datos para hacerlo más rápido
+    data = data.tail(200)
     
     for i in range(20, len(data)):
         current_price = data['close'].iloc[i]
@@ -128,41 +130,47 @@ def _run_simple_backtest(self, data, initial_capital):
             position = shares
             capital = 0
             trades.append({
-                'timestamp': data.index[i],
+                'timestamp': data.index[i].strftime('%Y-%m-%d') if hasattr(data.index[i], 'strftime') else str(data.index[i]),
                 'action': 'BUY',
-                'price': current_price,
-                'shares': shares
+                'price': float(current_price),
+                'shares': float(shares)
             })
         elif current_rsi > 70 and position > 0:
             # Vender
             capital = position * current_price
             profit = capital - initial_capital
             trades.append({
-                'timestamp': data.index[i],
+                'timestamp': data.index[i].strftime('%Y-%m-%d') if hasattr(data.index[i], 'strftime') else str(data.index[i]),
                 'action': 'SELL', 
-                'price': current_price,
-                'shares': position,
-                'profit': profit
+                'price': float(current_price),
+                'shares': float(position),
+                'profit': float(profit)
             })
             position = 0
         
         # Calcular valor del portfolio
         portfolio_value = capital + (position * current_price if position > 0 else 0)
-        portfolio_values.append(portfolio_value)
+        portfolio_values.append(float(portfolio_value))
     
     # Calcular métricas básicas
     total_return = (portfolio_values[-1] - initial_capital) / initial_capital
     winning_trades = [t for t in trades if 'profit' in t and t['profit'] > 0]
     win_rate = len(winning_trades) / len(trades) if trades else 0
     
+    # Calcular drawdown real
+    portfolio_series = pd.Series(portfolio_values)
+    rolling_max = portfolio_series.expanding().max()
+    drawdown = (portfolio_series - rolling_max) / rolling_max
+    max_drawdown = float(drawdown.min()) if not drawdown.empty else -0.05
+    
     return {
-        'initial_capital': initial_capital,
-        'final_portfolio': portfolio_values[-1],
-        'total_return': total_return,
-        'annual_return': total_return * (252/len(data)),
-        'sharpe_ratio': total_return / 0.1,  # Simplificado
-        'max_drawdown': -0.05,  # Simplificado
-        'win_rate': win_rate,
+        'initial_capital': float(initial_capital),
+        'final_portfolio': float(portfolio_values[-1]),
+        'total_return': float(total_return),
+        'annual_return': float(total_return * (252/len(data))),
+        'sharpe_ratio': float(total_return / 0.1) if total_return > 0 else 0.0,
+        'max_drawdown': float(max_drawdown),
+        'win_rate': float(win_rate),
         'total_trades': len(trades),
         'trades': trades,
         'portfolio_values': portfolio_values
