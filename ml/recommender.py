@@ -1,4 +1,9 @@
 # ml/recommender.py
+
+# market_data → DataProcessor → Indicadores Técnicos → Modelo ML
+#      ↓
+# RSI, MACD, Bollinger Bands → Random Forest → Señal (BUY/SELL/HOLD)
+
 import pandas as pd
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
