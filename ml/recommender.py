@@ -93,12 +93,22 @@ class TradingRecommender:
             if recent_data is None or len(recent_data) < 50:
                 return {"error": "Datos insuficientes"}
             
-            # Procesar datos
+            # Procesar datos PERO SIN CREAR TARGET (solo features)
             df_with_indicators = self.processor.calculate_technical_indicators(recent_data)
             
             # Usar solo el último dato para predicción
             latest_data = df_with_indicators.tail(1)
-            X, _ = self.processor.prepare_features(latest_data)
+            
+            # Preparar features SIN target
+            feature_columns = [
+                'rsi', 'macd', 'macd_signal', 'macd_histogram',
+                'bb_width', 'sma_20', 'sma_50', 'ema_12',
+                'volatility', 'volume_ratio', 'price_vs_sma20', 'price_vs_sma50'
+            ]
+            
+            # Filtrar columnas disponibles
+            available_features = [col for col in feature_columns if col in latest_data.columns]
+            X = latest_data[available_features].dropna()
             
             if len(X) == 0:
                 return {"signal": "HOLD", "confidence": 0, "reason": "Datos insuficientes"}
@@ -121,7 +131,8 @@ class TradingRecommender:
                 "confidence": float(confidence),
                 "reason": reason,
                 "timestamp": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "current_price": float(latest_data['close'].iloc[-1])
+                "current_price": float(latest_data['close'].iloc[-1]),
+                "method": "ML"
             }
             
         except Exception as e:
