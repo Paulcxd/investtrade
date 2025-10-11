@@ -1,0 +1,147 @@
+<!-- templates/backtest.html -->
+{% extends 'base.html' %}
+
+{% block title %}Backtesting - InvestTrade{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ml.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="backtest-container">
+    <div class="backtest-header">
+        <h1>📊 Backtesting de Estrategias</h1>
+        <p>Prueba y optimiza tus estrategias de trading con datos históricos</p>
+    </div>
+
+    <!-- Backtest Configuration -->
+    <div class="backtest-config">
+        <div class="config-card">
+            <h3>Configuración del Backtest</h3>
+            
+            <div class="config-form">
+                <div class="form-group">
+                    <label for="strategySelect">Estrategia:</label>
+                    <select id="strategySelect" class="form-select">
+                        <option value="moving_average">Cruce de Medias Móviles</option>
+                        <option value="rsi">Estrategia RSI</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="symbolSelect">Símbolo:</label>
+                    <select id="symbolSelect" class="form-select">
+                        {% for symbol in symbols %}
+                        <option value="{{ symbol }}">{{ symbol }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="capitalInput">Capital Inicial ($):</label>
+                    <input type="number" id="capitalInput" class="form-input" value="10000" min="1000" step="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="periodSelect">Período de Datos:</label>
+                    <select id="periodSelect" class="form-select">
+                        <option value="100">3 meses</option>
+                        <option value="250" selected>1 año</option>
+                        <option value="500">2 años</option>
+                        <option value="1000">Máximo disponible</option>
+                    </select>
+                </div>
+                
+                <button id="runBacktestBtn" class="btn btn-primary btn-large">
+                    🚀 Ejecutar Backtest
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" class="results-section" style="display: none;">
+        <div class="results-header">
+            <h3>Resultados del Backtest</h3>
+            <div class="results-actions">
+                <button id="exportResultsBtn" class="btn btn-secondary">
+                    📥 Exportar Resultados
+                </button>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value" id="totalReturn">0%</div>
+                <div class="metric-label">Retorno Total</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="annualReturn">0%</div>
+                <div class="metric-label">Retorno Anual</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="sharpeRatio">0.00</div>
+                <div class="metric-label">Sharpe Ratio</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="maxDrawdown">0%</div>
+                <div class="metric-label">Max Drawdown</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="winRate">0%</div>
+                <div class="metric-label">Win Rate</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="totalTrades">0</div>
+                <div class="metric-label">Total Trades</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-container">
+            <div class="chart-card">
+                <h4>Evolución del Portfolio</h4>
+                <canvas id="portfolioChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>Drawdown</h4>
+                <canvas id="drawdownChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Trades Table -->
+        <div class="trades-section">
+            <h4>Historial de Trades</h4>
+            <div class="table-container">
+                <table id="tradesTable" class="trades-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                            <th>Profit</th>
+                            <th>Return %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradesTableBody">
+                        <!-- Trades will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="backtestLoading" class="loading-state" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p>Ejecutando backtest... Esto puede tomar unos segundos.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/backtest.js') }}"></script>
+{% endblock %}

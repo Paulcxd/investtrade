@@ -1,0 +1,122 @@
+<!-- templates/ml_recommendations.html -->
+{% extends 'base.html' %}
+
+{% block title %}Recomendaciones ML - InvestTrade{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ml.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ml-container">
+    <div class="ml-header">
+        <h1>🤖 Recomendaciones de Trading ML</h1>
+        <p>Sistema de inteligencia artificial para decisiones de trading</p>
+        
+        <div class="ml-actions">
+            <button id="refreshBtn" class="btn btn-primary">
+                🔄 Actualizar Recomendaciones
+            </button>
+            <button id="updateDataBtn" class="btn btn-secondary">
+                📥 Actualizar Datos Mercado
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading" class="loading-state" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p>Analizando datos de mercado...</p>
+    </div>
+
+    <!-- Recommendations Grid -->
+    <div class="recommendations-grid" id="recommendationsGrid">
+        {% if recommendations %}
+            {% for rec in recommendations %}
+            <div class="recommendation-card {{ rec.signal|lower }}">
+                <div class="symbol-header">
+                    <h3>{{ rec.symbol }}</h3>
+                    <span class="signal-badge {{ rec.signal|lower }}">
+                        {{ rec.signal }}
+                    </span>
+                </div>
+                
+                <div class="confidence-meter">
+                    <div class="confidence-label">
+                        Confianza: <strong>{{ "%.1f"|format(rec.confidence * 100) }}%</strong>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" 
+                             style="width: {{ rec.confidence * 100 }}%"></div>
+                    </div>
+                </div>
+                
+                <div class="recommendation-details">
+                    <div class="price-info">
+                        <span class="label">Precio:</span>
+                        <span class="value">${{ "%.2f"|format(rec.current_price) if rec.current_price else 'N/A' }}</span>
+                    </div>
+                    
+                    {% if rec.rsi %}
+                    <div class="rsi-info">
+                        <span class="label">RSI:</span>
+                        <span class="value {{ 'oversold' if rec.rsi < 30 else 'overbought' if rec.rsi > 70 else 'neutral' }}">
+                            {{ "%.1f"|format(rec.rsi) }}
+                        </span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="method-info">
+                        <span class="label">Método:</span>
+                        <span class="value">{{ rec.method }}</span>
+                    </div>
+                </div>
+                
+                <div class="reason-box">
+                    <p>{{ rec.reason }}</p>
+                </div>
+                
+                <div class="recommendation-actions">
+                    <button class="btn btn-small" onclick="analyzeSymbol('{{ rec.symbol }}')">
+                        🔍 Analizar
+                    </button>
+                    {% if rec.signal == 'BUY' %}
+                    <button class="btn btn-small btn-success" onclick="createTrade('{{ rec.symbol }}', 'buy')">
+                        📈 Comprar
+                    </button>
+                    {% elif rec.signal == 'SELL' %}
+                    <button class="btn btn-small btn-danger" onclick="createTrade('{{ rec.symbol }}', 'sell')">
+                        📉 Vender
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-recommendations">
+                <h3>No hay recomendaciones disponibles</h3>
+                <p>Actualiza los datos de mercado o intenta con otros símbolos.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Symbol Analysis Modal -->
+    <div id="analysisModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalSymbol">Análisis Detallado</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="analysisContent">
+                    <!-- Content loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ml.js') }}"></script>
+{% endblock %}
