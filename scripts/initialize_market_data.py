@@ -1,4 +1,9 @@
 # scripts/initialize_market_data.py
+
+# Yahoo Finance → DataFrame pandas → PostgreSQL
+#      ↓
+# Symbols: ['AAPL', 'TSLA', ...] → market_data table
+
 import sys
 import os
 import logging

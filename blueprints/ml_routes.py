@@ -1,4 +1,9 @@
 # blueprints/ml_routes.py
+
+# Usuario → /ml/recommendations → SimpleTradingRecommender → HTML
+#      ↓
+# Base de datos → Cálculo RSI/SMA → Recomendación → Interfaz visual
+
 from flask import Blueprint, render_template, request, jsonify, flash
 from flask_login import login_required
 import pandas as pd
@@ -21,8 +26,9 @@ def recommendations():
         recommender = SimpleTradingRecommender()
         recommendations_list = []
         
-        # Generar recomendaciones para los primeros 5 símbolos
-        for symbol in symbols[:5]:
+        # Generar recomendaciones para los primeros 5 símbolos con [:5] 
+        # o con símbolos específicos: selected_symbols = ['AAPL', 'TSLA', 'BTC-USD', 'NVDA']
+        for symbol in symbols: 
             try:
                 rec = recommender.get_recommendation(symbol)
                 recommendations_list.append(rec)

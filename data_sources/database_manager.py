@@ -10,8 +10,16 @@ logger = logging.getLogger(__name__)
 class DatabaseManager:
     def __init__(self):
         self.available_symbols = [
+            # Acciones
             'AAPL', 'TSLA', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META',
-            'SPY', 'QQQ', 'EURUSD=X', 'GBPUSD=X', 'BTC-USD', 'ETH-USD'
+            # ETFs
+            'SPY', 'QQQ', 'IWM', 'DIA',
+            # Forex
+            'EURUSD=X',# 'GBPUSD=X', 'USDJPY=X', 'AUDUSD=X',
+            # Crypto
+            'BTC-USD'#, 'ETH-USD', 'ADA-USD', 'DOT-USD',
+            # Índices
+            #'^GSPC', '^DJI', '^IXIC'
         ]
     
     def get_market_data(self, symbol, start_date=None, end_date=None, limit=1000):
