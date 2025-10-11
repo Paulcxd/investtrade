@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import time
 from data_sources.database_manager import DatabaseManager
 import logging
+from config import db_pool 
 
 logger = logging.getLogger(__name__)
 
