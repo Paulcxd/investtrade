@@ -7,7 +7,7 @@ load_dotenv()
 def get_db_pool():
     try:
         return pool.SimpleConnectionPool(
-            1, 20,
+            1, 30,
             dbname="investtrade",
             user="paulcxx",
             password=os.getenv('DB_PASSWORD'),
